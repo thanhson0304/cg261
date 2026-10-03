@@ -1,0 +1,6 @@
+venv_cg261/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+screenshots/

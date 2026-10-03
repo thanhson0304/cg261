@@ -1,0 +1,47 @@
+{
+ "name": "water",
+ "formula": "H2O",
+ "source": {
+  "page": "Electromagnetic absorption by water (Wikipedia)",
+  "o_h_bond_length_pm": 95.84,
+  "h_o_h_angle_degrees": 104.5
+ },
+ "atoms": [
+  {
+   "element": "O",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "element": "H",
+   "position": [
+    0.7577968874760994,
+    -0.5867490411850163,
+    0.0
+   ]
+  },
+  {
+   "element": "H",
+   "position": [
+    -0.7577968874760994,
+    -0.5867490411850163,
+    0.0
+   ]
+  }
+ ],
+ "bonds": [
+  [
+   0,
+   1,
+   1
+  ],
+  [
+   0,
+   2,
+   1
+  ]
+ ]
+}

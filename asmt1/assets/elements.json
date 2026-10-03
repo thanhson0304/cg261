@@ -1,0 +1,2212 @@
+{
+ "sources": {
+  "names_symbols_atomic_weights": {
+   "page": "List of chemical elements",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1368395676"
+  },
+  "electrons_per_shell": {
+   "page": "Electron shell",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1376225331"
+  },
+  "cpk_colors": {
+   "page": "CPK coloring, typical assignments",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1305038263",
+   "transition_metal_rule": "every d-block element not listed explicitly"
+  },
+  "covalent_radii": {
+   "page": "Covalent radius, Cordero et al. 2008 table",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1341480590"
+  }
+ },
+ "cpk_rules": [
+  {
+   "rule": "hydrogen (H)",
+   "css_color": "white",
+   "hex": "#ffffff",
+   "symbols": [
+    "H"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "carbon (C)",
+   "css_color": "black",
+   "hex": "#000000",
+   "symbols": [
+    "C"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "nitrogen (N)",
+   "css_color": "blue",
+   "hex": "#0000ff",
+   "symbols": [
+    "N"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "oxygen (O)",
+   "css_color": "red",
+   "hex": "#ff0000",
+   "symbols": [
+    "O"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "fluorine (F), chlorine (Cl)",
+   "css_color": "green",
+   "hex": "#008000",
+   "symbols": [
+    "F",
+    "Cl"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "bromine (Br)",
+   "css_color": "darkred",
+   "hex": "#8b0000",
+   "symbols": [
+    "Br"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "iodine (I)",
+   "css_color": "darkviolet",
+   "hex": "#9400d3",
+   "symbols": [
+    "I"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "noble gases (He, Ne, Ar, Kr, Xe, Rn)",
+   "css_color": "cyan",
+   "hex": "#00ffff",
+   "symbols": [
+    "He",
+    "Ne",
+    "Ar",
+    "Kr",
+    "Xe",
+    "Rn"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "phosphorus (P)",
+   "css_color": "orange",
+   "hex": "#ffa500",
+   "symbols": [
+    "P"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "sulfur (S)",
+   "css_color": "yellow",
+   "hex": "#ffff00",
+   "symbols": [
+    "S"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "boron (B), most transition metals",
+   "css_color": "beige",
+   "hex": "#f5f5dc",
+   "symbols": [
+    "B"
+   ],
+   "covers_transition_metals": true,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "alkali metals (Li, Na, K, Rb, Cs, Fr)",
+   "css_color": "violet",
+   "hex": "#ee82ee",
+   "symbols": [
+    "Li",
+    "Na",
+    "K",
+    "Rb",
+    "Cs",
+    "Fr"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "alkaline earth metals (Be, Mg, Ca, Sr, Ba, Ra)",
+   "css_color": "darkgreen",
+   "hex": "#006400",
+   "symbols": [
+    "Be",
+    "Mg",
+    "Ca",
+    "Sr",
+    "Ba",
+    "Ra"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "titanium (Ti)",
+   "css_color": "grey",
+   "hex": "#808080",
+   "symbols": [
+    "Ti"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "iron (Fe)",
+   "css_color": "darkorange",
+   "hex": "#ff8c00",
+   "symbols": [
+    "Fe"
+   ],
+   "covers_transition_metals": false,
+   "covers_other_elements": false
+  },
+  {
+   "rule": "other elements",
+   "css_color": "pink",
+   "hex": "#ffc0cb",
+   "symbols": [],
+   "covers_transition_metals": false,
+   "covers_other_elements": true
+  }
+ ],
+ "elements": [
+  {
+   "atomic_number": 1,
+   "symbol": "H",
+   "name": "hydrogen",
+   "block": "s-block",
+   "atomic_weight": 1.008,
+   "electrons_per_shell": [
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 31,
+   "cpk_color": "#ffffff"
+  },
+  {
+   "atomic_number": 2,
+   "symbol": "He",
+   "name": "helium",
+   "block": "s-block",
+   "atomic_weight": 4.0026,
+   "electrons_per_shell": [
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 28,
+   "cpk_color": "#00ffff"
+  },
+  {
+   "atomic_number": 3,
+   "symbol": "Li",
+   "name": "lithium",
+   "block": "s-block",
+   "atomic_weight": 6.94,
+   "electrons_per_shell": [
+    2,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 128,
+   "cpk_color": "#ee82ee"
+  },
+  {
+   "atomic_number": 4,
+   "symbol": "Be",
+   "name": "beryllium",
+   "block": "s-block",
+   "atomic_weight": 9.0122,
+   "electrons_per_shell": [
+    2,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 96,
+   "cpk_color": "#006400"
+  },
+  {
+   "atomic_number": 5,
+   "symbol": "B",
+   "name": "boron",
+   "block": "p-block",
+   "atomic_weight": 10.81,
+   "electrons_per_shell": [
+    2,
+    3
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 84,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 6,
+   "symbol": "C",
+   "name": "carbon",
+   "block": "p-block",
+   "atomic_weight": 12.011,
+   "electrons_per_shell": [
+    2,
+    4
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 76,
+   "cpk_color": "#000000"
+  },
+  {
+   "atomic_number": 7,
+   "symbol": "N",
+   "name": "nitrogen",
+   "block": "p-block",
+   "atomic_weight": 14.007,
+   "electrons_per_shell": [
+    2,
+    5
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 71,
+   "cpk_color": "#0000ff"
+  },
+  {
+   "atomic_number": 8,
+   "symbol": "O",
+   "name": "oxygen",
+   "block": "p-block",
+   "atomic_weight": 15.999,
+   "electrons_per_shell": [
+    2,
+    6
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 66,
+   "cpk_color": "#ff0000"
+  },
+  {
+   "atomic_number": 9,
+   "symbol": "F",
+   "name": "fluorine",
+   "block": "p-block",
+   "atomic_weight": 18.998,
+   "electrons_per_shell": [
+    2,
+    7
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 57,
+   "cpk_color": "#008000"
+  },
+  {
+   "atomic_number": 10,
+   "symbol": "Ne",
+   "name": "neon",
+   "block": "p-block",
+   "atomic_weight": 20.18,
+   "electrons_per_shell": [
+    2,
+    8
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 58,
+   "cpk_color": "#00ffff"
+  },
+  {
+   "atomic_number": 11,
+   "symbol": "Na",
+   "name": "sodium",
+   "block": "s-block",
+   "atomic_weight": 22.99,
+   "electrons_per_shell": [
+    2,
+    8,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 166,
+   "cpk_color": "#ee82ee"
+  },
+  {
+   "atomic_number": 12,
+   "symbol": "Mg",
+   "name": "magnesium",
+   "block": "s-block",
+   "atomic_weight": 24.305,
+   "electrons_per_shell": [
+    2,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 141,
+   "cpk_color": "#006400"
+  },
+  {
+   "atomic_number": 13,
+   "symbol": "Al",
+   "name": "aluminium",
+   "block": "p-block",
+   "atomic_weight": 26.982,
+   "electrons_per_shell": [
+    2,
+    8,
+    3
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 121,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 14,
+   "symbol": "Si",
+   "name": "silicon",
+   "block": "p-block",
+   "atomic_weight": 28.085,
+   "electrons_per_shell": [
+    2,
+    8,
+    4
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 111,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 15,
+   "symbol": "P",
+   "name": "phosphorus",
+   "block": "p-block",
+   "atomic_weight": 30.974,
+   "electrons_per_shell": [
+    2,
+    8,
+    5
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 107,
+   "cpk_color": "#ffa500"
+  },
+  {
+   "atomic_number": 16,
+   "symbol": "S",
+   "name": "sulfur",
+   "block": "p-block",
+   "atomic_weight": 32.06,
+   "electrons_per_shell": [
+    2,
+    8,
+    6
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 105,
+   "cpk_color": "#ffff00"
+  },
+  {
+   "atomic_number": 17,
+   "symbol": "Cl",
+   "name": "chlorine",
+   "block": "p-block",
+   "atomic_weight": 35.45,
+   "electrons_per_shell": [
+    2,
+    8,
+    7
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 102,
+   "cpk_color": "#008000"
+  },
+  {
+   "atomic_number": 18,
+   "symbol": "Ar",
+   "name": "argon",
+   "block": "p-block",
+   "atomic_weight": 39.95,
+   "electrons_per_shell": [
+    2,
+    8,
+    8
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 106,
+   "cpk_color": "#00ffff"
+  },
+  {
+   "atomic_number": 19,
+   "symbol": "K",
+   "name": "potassium",
+   "block": "s-block",
+   "atomic_weight": 39.098,
+   "electrons_per_shell": [
+    2,
+    8,
+    8,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 203,
+   "cpk_color": "#ee82ee"
+  },
+  {
+   "atomic_number": 20,
+   "symbol": "Ca",
+   "name": "calcium",
+   "block": "s-block",
+   "atomic_weight": 40.078,
+   "electrons_per_shell": [
+    2,
+    8,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 176,
+   "cpk_color": "#006400"
+  },
+  {
+   "atomic_number": 21,
+   "symbol": "Sc",
+   "name": "scandium",
+   "block": "d-block",
+   "atomic_weight": 44.956,
+   "electrons_per_shell": [
+    2,
+    8,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 170,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 22,
+   "symbol": "Ti",
+   "name": "titanium",
+   "block": "d-block",
+   "atomic_weight": 47.867,
+   "electrons_per_shell": [
+    2,
+    8,
+    10,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 160,
+   "cpk_color": "#808080"
+  },
+  {
+   "atomic_number": 23,
+   "symbol": "V",
+   "name": "vanadium",
+   "block": "d-block",
+   "atomic_weight": 50.942,
+   "electrons_per_shell": [
+    2,
+    8,
+    11,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 153,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 24,
+   "symbol": "Cr",
+   "name": "chromium",
+   "block": "d-block",
+   "atomic_weight": 51.996,
+   "electrons_per_shell": [
+    2,
+    8,
+    13,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 139,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 25,
+   "symbol": "Mn",
+   "name": "manganese",
+   "block": "d-block",
+   "atomic_weight": 54.938,
+   "electrons_per_shell": [
+    2,
+    8,
+    13,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 139,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 26,
+   "symbol": "Fe",
+   "name": "iron",
+   "block": "d-block",
+   "atomic_weight": 55.845,
+   "electrons_per_shell": [
+    2,
+    8,
+    14,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 132,
+   "cpk_color": "#ff8c00"
+  },
+  {
+   "atomic_number": 27,
+   "symbol": "Co",
+   "name": "cobalt",
+   "block": "d-block",
+   "atomic_weight": 58.933,
+   "electrons_per_shell": [
+    2,
+    8,
+    15,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 126,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 28,
+   "symbol": "Ni",
+   "name": "nickel",
+   "block": "d-block",
+   "atomic_weight": 58.693,
+   "electrons_per_shell": [
+    2,
+    8,
+    16,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 124,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 29,
+   "symbol": "Cu",
+   "name": "copper",
+   "block": "d-block",
+   "atomic_weight": 63.546,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 132,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 30,
+   "symbol": "Zn",
+   "name": "zinc",
+   "block": "d-block",
+   "atomic_weight": 65.38,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 122,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 31,
+   "symbol": "Ga",
+   "name": "gallium",
+   "block": "p-block",
+   "atomic_weight": 69.723,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    3
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 122,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 32,
+   "symbol": "Ge",
+   "name": "germanium",
+   "block": "p-block",
+   "atomic_weight": 72.63,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    4
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 120,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 33,
+   "symbol": "As",
+   "name": "arsenic",
+   "block": "p-block",
+   "atomic_weight": 74.922,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    5
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 119,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 34,
+   "symbol": "Se",
+   "name": "selenium",
+   "block": "p-block",
+   "atomic_weight": 78.971,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    6
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 120,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 35,
+   "symbol": "Br",
+   "name": "bromine",
+   "block": "p-block",
+   "atomic_weight": 79.904,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    7
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 120,
+   "cpk_color": "#8b0000"
+  },
+  {
+   "atomic_number": 36,
+   "symbol": "Kr",
+   "name": "krypton",
+   "block": "p-block",
+   "atomic_weight": 83.798,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    8
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 116,
+   "cpk_color": "#00ffff"
+  },
+  {
+   "atomic_number": 37,
+   "symbol": "Rb",
+   "name": "rubidium",
+   "block": "s-block",
+   "atomic_weight": 85.468,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    8,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 220,
+   "cpk_color": "#ee82ee"
+  },
+  {
+   "atomic_number": 38,
+   "symbol": "Sr",
+   "name": "strontium",
+   "block": "s-block",
+   "atomic_weight": 87.62,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 195,
+   "cpk_color": "#006400"
+  },
+  {
+   "atomic_number": 39,
+   "symbol": "Y",
+   "name": "yttrium",
+   "block": "d-block",
+   "atomic_weight": 88.906,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 190,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 40,
+   "symbol": "Zr",
+   "name": "zirconium",
+   "block": "d-block",
+   "atomic_weight": 91.224,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    10,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 175,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 41,
+   "symbol": "Nb",
+   "name": "niobium",
+   "block": "d-block",
+   "atomic_weight": 92.906,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    12,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 164,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 42,
+   "symbol": "Mo",
+   "name": "molybdenum",
+   "block": "d-block",
+   "atomic_weight": 95.95,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    13,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 154,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 43,
+   "symbol": "Tc",
+   "name": "technetium",
+   "block": "d-block",
+   "atomic_weight": 97.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    13,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 147,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 44,
+   "symbol": "Ru",
+   "name": "ruthenium",
+   "block": "d-block",
+   "atomic_weight": 101.07,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    15,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 146,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 45,
+   "symbol": "Rh",
+   "name": "rhodium",
+   "block": "d-block",
+   "atomic_weight": 102.91,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    16,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 142,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 46,
+   "symbol": "Pd",
+   "name": "palladium",
+   "block": "d-block",
+   "atomic_weight": 106.42,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 139,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 47,
+   "symbol": "Ag",
+   "name": "silver",
+   "block": "d-block",
+   "atomic_weight": 107.87,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 145,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 48,
+   "symbol": "Cd",
+   "name": "cadmium",
+   "block": "d-block",
+   "atomic_weight": 112.41,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 144,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 49,
+   "symbol": "In",
+   "name": "indium",
+   "block": "p-block",
+   "atomic_weight": 114.82,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    3
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 142,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 50,
+   "symbol": "Sn",
+   "name": "tin",
+   "block": "p-block",
+   "atomic_weight": 118.71,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    4
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 139,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 51,
+   "symbol": "Sb",
+   "name": "antimony",
+   "block": "p-block",
+   "atomic_weight": 121.76,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    5
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 139,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 52,
+   "symbol": "Te",
+   "name": "tellurium",
+   "block": "p-block",
+   "atomic_weight": 127.6,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    6
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 138,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 53,
+   "symbol": "I",
+   "name": "iodine",
+   "block": "p-block",
+   "atomic_weight": 126.9,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    7
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 139,
+   "cpk_color": "#9400d3"
+  },
+  {
+   "atomic_number": 54,
+   "symbol": "Xe",
+   "name": "xenon",
+   "block": "p-block",
+   "atomic_weight": 131.29,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    8
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 140,
+   "cpk_color": "#00ffff"
+  },
+  {
+   "atomic_number": 55,
+   "symbol": "Cs",
+   "name": "caesium",
+   "block": "s-block",
+   "atomic_weight": 132.91,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    8,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 244,
+   "cpk_color": "#ee82ee"
+  },
+  {
+   "atomic_number": 56,
+   "symbol": "Ba",
+   "name": "barium",
+   "block": "s-block",
+   "atomic_weight": 137.33,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 215,
+   "cpk_color": "#006400"
+  },
+  {
+   "atomic_number": 57,
+   "symbol": "La",
+   "name": "lanthanum",
+   "block": "f-block",
+   "atomic_weight": 138.91,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    18,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 207,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 58,
+   "symbol": "Ce",
+   "name": "cerium",
+   "block": "f-block",
+   "atomic_weight": 140.12,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    19,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 204,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 59,
+   "symbol": "Pr",
+   "name": "praseodymium",
+   "block": "f-block",
+   "atomic_weight": 140.91,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    21,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 203,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 60,
+   "symbol": "Nd",
+   "name": "neodymium",
+   "block": "f-block",
+   "atomic_weight": 144.24,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    22,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 201,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 61,
+   "symbol": "Pm",
+   "name": "promethium",
+   "block": "f-block",
+   "atomic_weight": 145.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    23,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 199,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 62,
+   "symbol": "Sm",
+   "name": "samarium",
+   "block": "f-block",
+   "atomic_weight": 150.36,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    24,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 198,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 63,
+   "symbol": "Eu",
+   "name": "europium",
+   "block": "f-block",
+   "atomic_weight": 151.96,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    25,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 198,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 64,
+   "symbol": "Gd",
+   "name": "gadolinium",
+   "block": "f-block",
+   "atomic_weight": 157.25,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    25,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 196,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 65,
+   "symbol": "Tb",
+   "name": "terbium",
+   "block": "f-block",
+   "atomic_weight": 158.93,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    27,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 194,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 66,
+   "symbol": "Dy",
+   "name": "dysprosium",
+   "block": "f-block",
+   "atomic_weight": 162.5,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    28,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 192,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 67,
+   "symbol": "Ho",
+   "name": "holmium",
+   "block": "f-block",
+   "atomic_weight": 164.93,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    29,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 192,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 68,
+   "symbol": "Er",
+   "name": "erbium",
+   "block": "f-block",
+   "atomic_weight": 167.26,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    30,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 189,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 69,
+   "symbol": "Tm",
+   "name": "thulium",
+   "block": "f-block",
+   "atomic_weight": 168.93,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    31,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 190,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 70,
+   "symbol": "Yb",
+   "name": "ytterbium",
+   "block": "f-block",
+   "atomic_weight": 173.05,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 187,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 71,
+   "symbol": "Lu",
+   "name": "lutetium",
+   "block": "d-block",
+   "atomic_weight": 174.97,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 187,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 72,
+   "symbol": "Hf",
+   "name": "hafnium",
+   "block": "d-block",
+   "atomic_weight": 178.49,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    10,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 175,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 73,
+   "symbol": "Ta",
+   "name": "tantalum",
+   "block": "d-block",
+   "atomic_weight": 180.95,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    11,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 170,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 74,
+   "symbol": "W",
+   "name": "tungsten",
+   "block": "d-block",
+   "atomic_weight": 183.84,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    12,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 162,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 75,
+   "symbol": "Re",
+   "name": "rhenium",
+   "block": "d-block",
+   "atomic_weight": 186.21,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    13,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 151,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 76,
+   "symbol": "Os",
+   "name": "osmium",
+   "block": "d-block",
+   "atomic_weight": 190.23,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    14,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 144,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 77,
+   "symbol": "Ir",
+   "name": "iridium",
+   "block": "d-block",
+   "atomic_weight": 192.22,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    15,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 141,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 78,
+   "symbol": "Pt",
+   "name": "platinum",
+   "block": "d-block",
+   "atomic_weight": 195.08,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    17,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 136,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 79,
+   "symbol": "Au",
+   "name": "gold",
+   "block": "d-block",
+   "atomic_weight": 196.97,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 136,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 80,
+   "symbol": "Hg",
+   "name": "mercury",
+   "block": "d-block",
+   "atomic_weight": 200.59,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 132,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 81,
+   "symbol": "Tl",
+   "name": "thallium",
+   "block": "p-block",
+   "atomic_weight": 204.38,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    3
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 145,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 82,
+   "symbol": "Pb",
+   "name": "lead",
+   "block": "p-block",
+   "atomic_weight": 207.2,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    4
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 146,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 83,
+   "symbol": "Bi",
+   "name": "bismuth",
+   "block": "p-block",
+   "atomic_weight": 208.98,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    5
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 148,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 84,
+   "symbol": "Po",
+   "name": "polonium",
+   "block": "p-block",
+   "atomic_weight": 209.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    6
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 140,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 85,
+   "symbol": "At",
+   "name": "astatine",
+   "block": "p-block",
+   "atomic_weight": 210.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    7
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 150,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 86,
+   "symbol": "Rn",
+   "name": "radon",
+   "block": "p-block",
+   "atomic_weight": 222.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    8
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 150,
+   "cpk_color": "#00ffff"
+  },
+  {
+   "atomic_number": 87,
+   "symbol": "Fr",
+   "name": "francium",
+   "block": "s-block",
+   "atomic_weight": 223.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    8,
+    1
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 260,
+   "cpk_color": "#ee82ee"
+  },
+  {
+   "atomic_number": 88,
+   "symbol": "Ra",
+   "name": "radium",
+   "block": "s-block",
+   "atomic_weight": 226.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 221,
+   "cpk_color": "#006400"
+  },
+  {
+   "atomic_number": 89,
+   "symbol": "Ac",
+   "name": "actinium",
+   "block": "f-block",
+   "atomic_weight": 227.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 215,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 90,
+   "symbol": "Th",
+   "name": "thorium",
+   "block": "f-block",
+   "atomic_weight": 232.04,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    10,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 206,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 91,
+   "symbol": "Pa",
+   "name": "protactinium",
+   "block": "f-block",
+   "atomic_weight": 231.04,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    20,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 200,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 92,
+   "symbol": "U",
+   "name": "uranium",
+   "block": "f-block",
+   "atomic_weight": 238.03,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    21,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 196,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 93,
+   "symbol": "Np",
+   "name": "neptunium",
+   "block": "f-block",
+   "atomic_weight": 237.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    22,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 190,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 94,
+   "symbol": "Pu",
+   "name": "plutonium",
+   "block": "f-block",
+   "atomic_weight": 244.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    24,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 187,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 95,
+   "symbol": "Am",
+   "name": "americium",
+   "block": "f-block",
+   "atomic_weight": 243.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    25,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 180,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 96,
+   "symbol": "Cm",
+   "name": "curium",
+   "block": "f-block",
+   "atomic_weight": 247.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    25,
+    9,
+    2
+   ],
+   "shells_predicted": false,
+   "covalent_radius_pm": 169,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 97,
+   "symbol": "Bk",
+   "name": "berkelium",
+   "block": "f-block",
+   "atomic_weight": 247.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    27,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 98,
+   "symbol": "Cf",
+   "name": "californium",
+   "block": "f-block",
+   "atomic_weight": 251.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    28,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 99,
+   "symbol": "Es",
+   "name": "einsteinium",
+   "block": "f-block",
+   "atomic_weight": 252.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    29,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 100,
+   "symbol": "Fm",
+   "name": "fermium",
+   "block": "f-block",
+   "atomic_weight": 257.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    30,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 101,
+   "symbol": "Md",
+   "name": "mendelevium",
+   "block": "f-block",
+   "atomic_weight": 258.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    31,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 102,
+   "symbol": "No",
+   "name": "nobelium",
+   "block": "f-block",
+   "atomic_weight": 259.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    8,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 103,
+   "symbol": "Lr",
+   "name": "lawrencium",
+   "block": "d-block",
+   "atomic_weight": 266.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    8,
+    3
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 104,
+   "symbol": "Rf",
+   "name": "rutherfordium",
+   "block": "d-block",
+   "atomic_weight": 267.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    10,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 105,
+   "symbol": "Db",
+   "name": "dubnium",
+   "block": "d-block",
+   "atomic_weight": 268.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    11,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 106,
+   "symbol": "Sg",
+   "name": "seaborgium",
+   "block": "d-block",
+   "atomic_weight": 267.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    12,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 107,
+   "symbol": "Bh",
+   "name": "bohrium",
+   "block": "d-block",
+   "atomic_weight": 270.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    13,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 108,
+   "symbol": "Hs",
+   "name": "hassium",
+   "block": "d-block",
+   "atomic_weight": 271.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    14,
+    2
+   ],
+   "shells_predicted": false,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 109,
+   "symbol": "Mt",
+   "name": "meitnerium",
+   "block": "d-block",
+   "atomic_weight": 278.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    15,
+    2
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 110,
+   "symbol": "Ds",
+   "name": "darmstadtium",
+   "block": "d-block",
+   "atomic_weight": 281.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    16,
+    2
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 111,
+   "symbol": "Rg",
+   "name": "roentgenium",
+   "block": "d-block",
+   "atomic_weight": 282.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    17,
+    2
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 112,
+   "symbol": "Cn",
+   "name": "copernicium",
+   "block": "d-block",
+   "atomic_weight": 285.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    2
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#f5f5dc"
+  },
+  {
+   "atomic_number": 113,
+   "symbol": "Nh",
+   "name": "nihonium",
+   "block": "p-block",
+   "atomic_weight": 286.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    3
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 114,
+   "symbol": "Fl",
+   "name": "flerovium",
+   "block": "p-block",
+   "atomic_weight": 289.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    4
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 115,
+   "symbol": "Mc",
+   "name": "moscovium",
+   "block": "p-block",
+   "atomic_weight": 290.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    5
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 116,
+   "symbol": "Lv",
+   "name": "livermorium",
+   "block": "p-block",
+   "atomic_weight": 293.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    6
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 117,
+   "symbol": "Ts",
+   "name": "tennessine",
+   "block": "p-block",
+   "atomic_weight": 294.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    7
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#ffc0cb"
+  },
+  {
+   "atomic_number": 118,
+   "symbol": "Og",
+   "name": "oganesson",
+   "block": "p-block",
+   "atomic_weight": 294.0,
+   "electrons_per_shell": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    8
+   ],
+   "shells_predicted": true,
+   "cpk_color": "#ffc0cb"
+  }
+ ]
+}

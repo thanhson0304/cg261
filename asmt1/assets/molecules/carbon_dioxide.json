@@ -1,0 +1,47 @@
+{
+ "name": "carbon dioxide",
+ "formula": "CO2",
+ "source": {
+  "page": "Carbon dioxide (Wikipedia), revision 1377189480",
+  "c_o_bond_length_pm": 116.3,
+  "shape": "linear and centrosymmetric"
+ },
+ "atoms": [
+  {
+   "element": "C",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "element": "O",
+   "position": [
+    1.163,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "element": "O",
+   "position": [
+    -1.163,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "bonds": [
+  [
+   0,
+   1,
+   2
+  ],
+  [
+   0,
+   2,
+   2
+  ]
+ ]
+}

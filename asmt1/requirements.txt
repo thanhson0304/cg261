@@ -1,0 +1,5 @@
+imgui-bundle==1.92.900
+numpy==2.5.3
+pillow==12.3.0
+pyglm==2.8.3
+PyOpenGL==3.1.10
