@@ -7,6 +7,8 @@ from shapes.solids import make_torus
 nucleus_color = (0.85, 0.3, 0.25)
 electron_color = (0.25, 0.55, 1.0)
 orbit_color = (0.75, 0.75, 0.8)
+tilted_shell_angles = [(90.0, 0.0), (55.0, 40.0), (125.0, 80.0), (70.0, 150.0), (110.0, 200.0), (60.0, 260.0), (100.0, 320.0)]
+orbit_models = ["evenly spaced, speed 1/n", "bohr: radius n^2, speed 1/n^3"]
 
 
 class bohr_atom_view:
@@ -14,6 +16,8 @@ class bohr_atom_view:
         self.elements = elements
         self.sphere_mesh = sphere_mesh
         self.atomic_number = 11
+        self.orbit_model_index = 0
+        self.use_tilted_shells = False
         self.show_orbits = True
         self.render_mode = "phong"
         self.nucleus_radius = 0.3
@@ -27,9 +31,13 @@ class bohr_atom_view:
         return self.elements.electrons_per_shell(self.atomic_number)
 
     def shell_radius(self, shell_number):
+        if self.orbit_model_index == 1:
+            return 0.6 * shell_number * shell_number
         return 0.9 + 0.7 * (shell_number - 1)
 
     def angular_speed_degrees(self, shell_number):
+        if self.orbit_model_index == 1:
+            return 120.0 / shell_number ** 3
         return 120.0 / shell_number
 
     def outer_radius(self):
@@ -61,7 +69,11 @@ class bohr_atom_view:
             shell_number = shell_index + 1
             radius = self.shell_radius(shell_number)
             shell_pivot = self.root.add_child(scene_node(f"shell {shell_number}"))
-            shell_pivot.rotation_degrees = [90.0, 0.0, 0.0]
+            if self.use_tilted_shells:
+                tilt_x, turn_y = tilted_shell_angles[shell_index % len(tilted_shell_angles)]
+            else:
+                tilt_x, turn_y = 90.0, 0.0
+            shell_pivot.rotation_degrees = [tilt_x, turn_y, 0.0]
             ring_mesh = gpu_mesh(make_torus(radius, ring_thickness, 128, 8))
             self.ring_meshes.append(ring_mesh)
             ring_node = shell_pivot.add_child(scene_node("orbit", ring_mesh, orbit_material))

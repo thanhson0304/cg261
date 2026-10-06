@@ -42,6 +42,21 @@ def grid_triangle_indices(row_count, column_count):
     return np.concatenate([first_triangles, second_triangles])
 
 
+def vertex_normals_from_triangles(positions, triangles):
+    positions = np.asarray(positions, dtype=np.float64)
+    triangles = np.asarray(triangles, dtype=np.int64).reshape(-1, 3)
+    corner_a = positions[triangles[:, 0]]
+    corner_b = positions[triangles[:, 1]]
+    corner_c = positions[triangles[:, 2]]
+    face_normals = np.cross(corner_b - corner_a, corner_c - corner_a)
+    vertex_normals = np.zeros_like(positions)
+    for corner in range(3):
+        np.add.at(vertex_normals, triangles[:, corner], face_normals)
+    lengths = np.linalg.norm(vertex_normals, axis=1, keepdims=True)
+    upward = np.array([0.0, 1.0, 0.0])
+    return np.where(lengths > 1e-12, vertex_normals / np.maximum(lengths, 1e-12), upward)
+
+
 def combine_meshes(parts):
     positions = []
     normals = []

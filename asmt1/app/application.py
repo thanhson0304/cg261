@@ -129,9 +129,17 @@ class application:
 
     def show_menus(self):
         shapes = self.panels["shapes"]
+        molecule = self.panels["molecule"]
         if imgui.begin_menu("file"):
             if imgui.menu_item_simple("load texture for selected shape...", None, False, self.workspace_name == "shapes"):
                 shapes.request_texture()
+            if imgui.menu_item_simple("import model (.obj / .ply)..."):
+                self.switch_workspace("shapes")
+                shapes.request_model()
+            if imgui.menu_item_simple("open molecule json...", None, False, self.workspace_name == "molecule"):
+                molecule.request_load()
+            if imgui.menu_item_simple("save molecule json...", None, False, self.workspace_name == "molecule"):
+                molecule.request_save()
             if imgui.menu_item_simple("save screenshot", "p"):
                 self.screenshot_requested = True
             if imgui.menu_item_simple("quit"):

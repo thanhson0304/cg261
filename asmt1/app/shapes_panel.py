@@ -6,12 +6,28 @@ from render.gpu_mesh import gpu_mesh
 from render.renderer import render_mode_names
 from render.texture import load_texture_file
 from scene.scene_node import material_settings, scene_node
+from shapes.model_import import load_model_file
 from shapes.shapes_2d import shape_builders_2d
 from shapes.solids import shape_builders_3d
+from shapes.surface import make_surface
 
 assets_folder = Path(__file__).resolve().parents[1] / "assets"
 image_filters = ["image files", "*.png *.jpg *.jpeg *.bmp *.tga", "all files", "*"]
+model_filters = ["3d models", "*.obj *.ply", "all files", "*"]
 default_colors = [(0.95, 0.55, 0.2), (0.3, 0.7, 0.95), (0.55, 0.85, 0.35), (0.9, 0.4, 0.6), (0.95, 0.85, 0.3), (0.6, 0.5, 0.95)]
+formula_help = "functions: sin cos tan asin acos atan atan2 sinh cosh tanh exp log log10 sqrt abs floor ceil sign min max; constants: pi e; power: ^ or **"
+
+
+class surface_settings:
+    def __init__(self):
+        self.formula = "sin(x) * cos(y)"
+        self.x_range = [-3.0, 3.0]
+        self.y_range = [-3.0, 3.0]
+        self.resolution = 80
+        self.error_text = ""
+
+    def build_mesh(self):
+        return make_surface(self.formula, self.x_range[0], self.x_range[1], self.y_range[0], self.y_range[1], self.resolution)
 
 
 class shape_entry:
@@ -20,6 +36,7 @@ class shape_entry:
         self.kind = kind
         self.vertex_count = mesh.vertex_count()
         self.triangle_count = mesh.triangle_count()
+        self.surface = None
         self.uniform_scale = True
 
 
@@ -67,6 +84,32 @@ class shapes_panel:
         builder = shape_builders_2d.get(kind) or shape_builders_3d.get(kind)
         self.add_mesh(kind, builder())
 
+    def add_surface(self):
+        settings = surface_settings()
+        entry = self.add_mesh("surface", settings.build_mesh())
+        entry.surface = settings
+
+    def import_model(self, file_path):
+        try:
+            mesh = load_model_file(file_path)
+        except Exception as error:
+            self.app.set_status(f"import failed {Path(file_path).name}: {error}")
+            return
+        self.add_mesh(Path(file_path).name, mesh)
+
+    def rebuild_surface(self, entry):
+        try:
+            mesh = entry.surface.build_mesh()
+        except Exception as error:
+            entry.surface.error_text = str(error).lower()
+            return
+        entry.surface.error_text = ""
+        entry.node.mesh.release()
+        entry.node.mesh = gpu_mesh(mesh)
+        entry.vertex_count = mesh.vertex_count()
+        entry.triangle_count = mesh.triangle_count()
+        self.app.set_status(f"rebuilt {entry.node.name} vertices={entry.vertex_count} triangles={entry.triangle_count}")
+
     def delete_selected(self):
         entry = self.selected_entry()
         if entry is None:
@@ -96,6 +139,9 @@ class shapes_panel:
     def request_texture(self):
         self.app.dialogs.open_file("choose a texture image", assets_folder / "textures", image_filters, self.apply_texture_file)
 
+    def request_model(self):
+        self.app.dialogs.open_file("choose an .obj or .ply model", assets_folder / "models", model_filters, self.import_model)
+
     def show_add_menu(self):
         if imgui.begin_menu("2d shapes"):
             for kind in shape_builders_2d:
@@ -107,6 +153,10 @@ class shapes_panel:
                 if imgui.menu_item_simple(kind):
                     self.add_shape(kind)
             imgui.end_menu()
+        if imgui.menu_item_simple("surface z = f(x, y)"):
+            self.add_surface()
+        if imgui.menu_item_simple("model from .obj / .ply file..."):
+            self.request_model()
 
     def show_panels(self):
         self.show_object_list()
@@ -133,7 +183,7 @@ class shapes_panel:
     def show_object_properties(self):
         display_width = imgui.get_io().display_size.x
         imgui.set_next_window_pos((display_width - 380.0, 30.0), imgui.Cond_.first_use_ever)
-        imgui.set_next_window_size((370.0, 520.0), imgui.Cond_.first_use_ever)
+        imgui.set_next_window_size((370.0, 640.0), imgui.Cond_.first_use_ever)
         imgui.begin("object properties")
         entry = self.selected_entry()
         if entry is None:
@@ -159,6 +209,8 @@ class shapes_panel:
             material.texture_name = "checkerboard"
         if imgui.collapsing_header("transform", imgui.TreeNodeFlags_.default_open):
             self.show_transform_controls(entry)
+        if entry.surface is not None and imgui.collapsing_header("surface z = f(x, y)", imgui.TreeNodeFlags_.default_open):
+            self.show_surface_controls(entry)
         imgui.end()
 
     def show_transform_controls(self, entry):
@@ -183,6 +235,18 @@ class shapes_panel:
         matrix = node.local_matrix()
         for row in range(4):
             imgui.text("  ".join(f"{matrix[column][row]:7.3f}" for column in range(4)))
+
+    def show_surface_controls(self, entry):
+        settings = entry.surface
+        entered, settings.formula = imgui.input_text("z =", settings.formula, imgui.InputTextFlags_.enter_returns_true)
+        _, settings.x_range = imgui.drag_float2("x range", settings.x_range, 0.05)
+        _, settings.y_range = imgui.drag_float2("y range", settings.y_range, 0.05)
+        _, settings.resolution = imgui.slider_int("resolution", settings.resolution, 4, 300)
+        if imgui.button("rebuild surface") or entered:
+            self.rebuild_surface(entry)
+        if settings.error_text:
+            imgui.text_colored((1.0, 0.45, 0.45, 1.0), settings.error_text)
+        imgui.text_wrapped(formula_help)
 
     def release(self):
         for entry in self.entries:

@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\screenshot}[2]{%
+  \IfFileExists{#1}%
+    {\includegraphics[width=#2\linewidth]{#1}}%
+    {\fbox{\parbox[c][4cm][c]{\dimexpr#2\linewidth-2\fboxsep-2\fboxrule\relax}{\centering upload #1 to show this screenshot}}}%
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large VIETNAM NATIONAL UNIVERSITY, HO CHI MINH CITY\par}
+  {\large\bfseries HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY\par}
+  {\large FACULTY OF COMPUTER SCIENCE AND ENGINEERING\par}
+  \vspace{1.5cm}
+  \IfFileExists{hcmut_logo.png}{\includegraphics[width=4cm]{hcmut_logo.png}\par}{}
+  \vspace{1.5cm}
+  {\Large\bfseries COMPUTER GRAPHICS (CO3059)\par}
+  \vspace{0.3cm}
+  {\large Semester I, 2026-2027\par}
+  \vspace{2cm}
+  \rule{\linewidth}{0.6pt}\par
+  \vspace{0.5cm}
+  {\LARGE\bfseries Assignment 1 Progress Report\par}
+  \vspace{0.4cm}
+  {\Large 2D/3D Shape Rendering and\\Visualization of Atoms and Molecules\par}
+  \vspace{0.5cm}
+  \rule{\linewidth}{0.6pt}\par
+  \vfill
+  {\large
+  \begin{tabular}{ll}
+    Instructor: & Instructor Name \\
+    Student: & Full Name \\
+    Student ID: & 0000000 \\
+  \end{tabular}\par}
+  \vfill
+  {\large Ho Chi Minh City, October 2026\par}
+\end{titlepage}
+
+\section{Overview}
+
+The project is one desktop application in Python that covers both parts of Assignment~1. The menu bar switches between three workspaces: \emph{shapes} for Part~1, and \emph{bohr atom} and \emph{molecule} for Part~2. All drawing goes through OpenGL with GLSL shaders written for this project.
+
+All required features and the optional animations work in the current build. The remaining work is listed in Section~\ref{sec:remaining}.
+
+\section{Libraries and project code}
+
+\paragraph{Libraries used.}
+\begin{itemize}
+  \item \textbf{PyOpenGL}: Python bindings for OpenGL. The application targets the 4.1 core profile, the newest version macOS offers, with GLSL version 330.
+  \item \textbf{imgui-bundle}: Dear ImGui and its window runner. It provides the window, the menus, the panels and the file dialogs.
+  \item \textbf{PyGLM}: vector and matrix functions (translate, rotate, scale, look-at, perspective and orthographic projection, inverse and transpose). The final report will show how each of these matrices is built.
+  \item \textbf{NumPy}: arrays for vertex data and the math on them.
+  \item \textbf{Pillow}: reading texture images and writing screenshots.
+\end{itemize}
+
+\paragraph{Written from scratch for this project.}
+\begin{itemize}
+  \item Every mesh in the program. For all 2D shapes, solids, the formula surface, the orbit rings, the atoms and the bonds, the vertex positions, normals, texture coordinates, colors and triangle indices are computed by functions in the project.
+  \item The readers for .obj and .ply files.
+  \item The shaders: a flat color program (also used for wireframe), a Gouraud program that lights each vertex, and a Phong program that lights each fragment and can sample a texture.
+  \item The scene graph, the orbit camera and the mouse and keyboard handling.
+  \item The Bohr atom layout and electron motion, the ball-and-stick geometry and the vibration analysis.
+\end{itemize}
+
+\section{Changes during development}\label{sec:changes}
+
+\paragraph{Model import.} The first version read .obj and .ply files with the trimesh library. During the progress demo session, the instructor explained that the meshes of all shapes, models and orbits must be computed by the submitted code itself rather than by library functions, while libraries are fine for the user interface and for the model, view and projection matrices. New readers for both formats were then written from scratch, and trimesh was removed from the project. To check them, the two sample models were loaded with the old and the new version and the results compared: the triangles, positions, texture coordinates and colors are identical. The new readers also load the bunny about twice as fast.
+
+\paragraph{Vertex normals.} For imported models, the first version used the normals computed by trimesh. For the bunny they came out as zero vectors, because trimesh needs the SciPy package for that step, which was not installed. For the formula surface, the first normals were wrong next to singular points such as $x = 0$ in $z = 1/x$. Both cases now use one function written for the project: each vertex normal is the sum of the normals of the triangles around the vertex, weighted by triangle area, then normalized. The new model reader takes this sum per position before vertices are split by texture coordinate. In the old version the two copies of a vertex on a texture seam could get different normals, which shows up as a crease in the shading.
+
+\paragraph{Ready-made data and models.} The following were not created in this project: the element data (names, atomic weights, electrons per shell, CPK colors and covalent radii), converted from Wikipedia tables; the bond lengths and angles of the preset molecules; the Spot model and its texture by Keenan Crane; and the Stanford Bunny. The sources are listed at the end of this report.
+
+\section{Implementation status}
+
+Everything in the two tables below works in the current build.
+
+\subsection{Part 1: basic shapes}
+
+\begin{xltabular}{\linewidth}{@{}p{3.6cm}X@{}}
+\toprule
+Requirement & Current implementation \\
+\midrule
+\endfirsthead
+\toprule
+Requirement & Current implementation \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+2D shapes & Triangle, rectangle, pentagon, regular hexagon, circle, ellipse, trapezoid, star and arrow. Outline points are computed from the shape parameters and filled with a triangle fan; the arrow uses explicit triangles. \\
+Basic solids & Cube, sphere, cylinder, cone, truncated cone, tetrahedron, torus and prism, plus a square pyramid. The sphere and the torus come from parametric grids, the cylinder and both cones from one frustum function with optional caps, and the flat-faced solids from a polyhedron builder that turns every face outward. \\
+Surface $z = f(x, y)$ & The user types a formula and sets the $x$ and $y$ ranges and the grid resolution. Pressing Enter or the rebuild button regenerates the mesh, and an invalid formula shows an error message instead. \\
+Model import & Readers written for the project (Section~\ref{sec:changes}). OBJ: positions, texture coordinates, optional vertex colors, faces with any number of corners, negative indices. PLY: text and binary files, vertex colors, texture coordinates per vertex or per face corner. The model is centered and scaled to fit a box of side 2. \\
+User interface & Menu bar with file, add, workspace, view and help menus; a list of scene objects; a properties panel for the selected object; panels for lighting and for the controls. \\
+Camera & Orbit camera. Left drag rotates, right drag (or shift with left drag) pans and the scroll wheel zooms. Arrow keys rotate, shift with arrow keys pans, the + and - keys zoom and r resets the view. Perspective or orthographic projection. \\
+Render modes & Chosen per object: flat color (one uniform color), Gouraud (lighting per vertex, colors interpolated across each triangle, using per-vertex colors), Phong (lighting per fragment), texture (a checkerboard by default, or an image file chosen by the user) and wireframe (edges only, through the OpenGL polygon mode). \\
+Transformations & Translation, rotation and scale per object in the properties panel, which also prints the current model matrix $M = T\,R_z\,R_y\,R_x\,S$. \\
+Lighting & Phong reflection model with ambient, diffuse and specular terms. The light position and color, the three strengths, the shininess and the background color can be changed. Both sides of a surface are lit. \\
+Screenshots & The p key saves the 3D view as a PNG file in the screenshots folder. \\
+\end{xltabular}
+
+\subsection{Part 2: atoms and molecules}
+
+\begin{xltabular}{\linewidth}{@{}p{3.6cm}X@{}}
+\toprule
+Requirement & Current implementation \\
+\midrule
+\endfirsthead
+\toprule
+Requirement & Current implementation \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Bohr model & Any of the 118 elements can be chosen. Electrons per shell come from a data table, and configurations that are only predicted are marked as such. The nucleus is a sphere, each shell is a thin ring and each electron is a small sphere. \\
+Electron motion & Each shell turns at its own speed. There are two spacing options: even spacing with angular speed proportional to $1/n$, or Bohr scaling with radius proportional to $n^2$ and angular speed proportional to $1/n^3$, which follows from $r_n \propto n^2/Z$ and $v_n \propto Z/n$. Shells can lie in one plane or be tilted. \\
+Simple molecules & Ball-and-stick model with presets for H$_2$O, CO$_2$, CH$_4$ and NH$_3$, built from experimental bond lengths and angles, for example an O-H length of 0.9584\,\AA{} and an angle of $104.5^\circ$ for water. \\
+Atoms & CPK colors: oxygen red, hydrogen white, carbon black, nitrogen blue. The sphere size follows the covalent radius of the element. \\
+Bonds & Each bond is drawn as two half cylinders, each in the color of the atom at its end. Double and triple bonds are drawn as parallel cylinders. \\
+Atom types and positions & An editor panel changes the element and position of each atom, adds and removes atoms and bonds, sets the bond order, finds bonds from distances and opens or saves molecules as JSON files. Two atoms count as bonded when their distance is below a tolerance factor times the sum of their covalent radii. \\
+Rotation and vibration & The molecule can rotate about the vertical axis. It can also vibrate along one of its normal modes; the mode list shows the type of each mode and its frequency relative to the others. \\
+Camera and screenshots & Same camera controls and screenshot key as in Part~1. Saved files are named after the element or molecule on screen. \\
+\end{xltabular}
+
+\section{Screenshots}
+
+\begin{figure}[H]
+  \centering
+  \screenshot{interface.png}{0.85}
+  \caption{The shapes workspace with the object list and the properties panel.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \screenshot{shapes.png}{0.85}
+  \caption{Solids, a formula surface and two imported models in different render modes.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \screenshot{atom.png}{1.0}
+    \caption{Bohr model of iron with tilted shells.}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \screenshot{molecule.png}{1.0}
+    \caption{Methane vibrating along one of its normal modes.}
+  \end{minipage}
+\end{figure}
+
+\section{Challenges}
+
+\begin{itemize}
+  \item \textbf{OpenGL on macOS.} The development machine is a Mac, where OpenGL stops at the 4.1 core profile. There is no fixed-function pipeline, so everything is drawn with vertex array objects, buffers and custom shaders. On a Retina screen the framebuffer also has twice as many pixels in each direction as the window, so the viewport and the screenshot code use the framebuffer size.
+  \item \textbf{Winding and normals.} Lighting only looks right when triangles are counterclockwise seen from outside and normals point outward. The polyhedron builder compares each face normal with the direction from the center of the solid and flips the face if it points inward. Lighting is computed on both sides, so the back of 2D shapes and of open surfaces is lit too.
+  \item \textbf{Typed formulas.} A formula can be undefined or infinite at some grid points, for example $1/x$ at $x = 0$ or $\sqrt{x}$ for negative $x$. Triangles that touch such points are dropped. Typed text must not be able to run arbitrary Python code, so the formula is checked with Python's \texttt{ast} module first, and only numbers, $x$, $y$, arithmetic operators and a fixed list of math functions are accepted.
+  \item \textbf{Model files.} OBJ files index positions and texture coordinates separately, while OpenGL needs one index per vertex, so the reader creates one vertex for each distinct pair of position and texture coordinate. PLY files can be text or binary in either byte order, and their faces can have different numbers of corners, so the reader handles each case and splits every polygon into triangles.
+  \item \textbf{Bohr scaling.} With radius proportional to $n^2$, the outer shell of a heavy atom is up to 49 times larger than the first one, and the electrons became too small to see. Electron and ring sizes now grow with the size of the atom.
+  \item \textbf{Vibration.} The goal was real normal modes rather than a sine wave added to each atom. The program builds a simple force field with bond stretching and angle bending terms, computes its second derivatives numerically and solves the mass-weighted eigenvalue problem. The results have the expected number of modes ($3N-6$, or $3N-5$ for the linear CO$_2$) and the expected types; for water they are a bend, a symmetric stretch and an asymmetric stretch, in that order of frequency.
+  \item \textbf{Element data.} Shell occupancy, CPK colors and covalent radii for all 118 elements come from Wikipedia tables. Converting them took some care because some rows, such as those for the lanthanides and actinides, are laid out differently from the rest of the table.
+\end{itemize}
+
+\section{Remaining work}\label{sec:remaining}
+
+\begin{itemize}
+  \item Write the final report: the architecture, the features, user instructions, and a section that derives the model, view and projection matrices used in the program.
+  \item Write the setup instructions with the list of dependencies.
+  \item Test model import with more files from the sites suggested in the course, such as Free3D and Artec 3D, including larger meshes.
+  \item Clean up the code and push it to a private GitHub repository to be shared with the teaching staff.
+\end{itemize}
+
+\section*{Sources}
+
+\begin{itemize}
+  \item Wikipedia, List of chemical elements: \url{https://en.wikipedia.org/w/index.php?oldid=1368395676}
+  \item Wikipedia, Electron shell: \url{https://en.wikipedia.org/w/index.php?oldid=1376225331}
+  \item Wikipedia, CPK coloring: \url{https://en.wikipedia.org/w/index.php?oldid=1305038263}
+  \item Wikipedia, Covalent radius (values of Cordero et al., 2008): \url{https://en.wikipedia.org/w/index.php?oldid=1341480590}
+  \item Wikipedia, Electromagnetic absorption by water; Carbon dioxide (revision 1377189480); Ammonia (revision 1373527865).
+  \item Keenan Crane, Spot model and texture: \url{https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/}
+  \item Stanford Bunny, The Stanford 3D Scanning Repository: \url{https://graphics.stanford.edu/data/3Dscanrep/}
+\end{itemize}
+
+\end{document}
