@@ -115,11 +115,9 @@ class renderer:
         program.set_vector3("object_color", material.color)
         program.set_int("use_vertex_colors", 1 if material.use_vertex_colors else 0)
         if program is self.phong_program:
-            use_texture = render_mode == "texture"
-            program.set_int("use_texture", 1 if use_texture else 0)
-            if use_texture:
-                texture = material.texture if material.texture is not None else self.default_texture
-                texture.bind(0)
+            program.set_int("use_texture", 1 if render_mode == "texture" else 0)
+            texture = material.texture if material.texture is not None else self.default_texture
+            texture.bind(0)
         mesh.draw()
 
     def release(self):

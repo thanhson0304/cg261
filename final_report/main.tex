@@ -1,0 +1,573 @@
+\documentclass[11pt,a4paper]{article}
+\IfFileExists{t5enc.def}%
+  {\usepackage[T5,T1]{fontenc}\newcommand{\vn}[2]{{\fontencoding{T5}\selectfont #1}}}%
+  {\usepackage[T1]{fontenc}\newcommand{\vn}[2]{#2}}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\screenshot}[2]{%
+  \IfFileExists{#1}%
+    {\includegraphics[width=#2\linewidth]{#1}}%
+    {\fbox{\parbox[c][4cm][c]{\dimexpr#2\linewidth-2\fboxsep-2\fboxrule\relax}{\centering upload #1 to show this screenshot}}}%
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large VIETNAM NATIONAL UNIVERSITY, HO CHI MINH CITY\par}
+  {\large\bfseries HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY\par}
+  {\large FACULTY OF COMPUTER SCIENCE AND ENGINEERING\par}
+  \vspace{1.2cm}
+  \IfFileExists{hcmut_logo.png}{\includegraphics[width=4cm]{hcmut_logo.png}\par}{}
+  \vspace{1.2cm}
+  {\Large\bfseries Computer Graphics (CO3059)\par}
+  \vspace{0.3cm}
+  {\large Semester I, 2026-2027\par}
+  \vspace{1.8cm}
+  \rule{\linewidth}{0.6pt}\par
+  \vspace{0.5cm}
+  {\LARGE\bfseries Assignment 1 Report\par}
+  \vspace{0.4cm}
+  {\Large 2D/3D Shape Rendering and\\Visualization of Atoms and Molecules\par}
+  \vspace{0.5cm}
+  \rule{\linewidth}{0.6pt}\par
+  \vfill
+  {\large Group 8\par}
+  \vspace{0.4cm}
+  {\large
+  \begin{tabular}{ll}
+    \toprule
+    Student ID & Full name \\
+    \midrule
+    2252718 & \vn{Phan Thanh Sơn}{Phan Thanh Son} \\
+    2352693 & \vn{Nguyễn Song Thiên Long}{Nguyen Song Thien Long} \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{0.8cm}
+  {\large Instructors: Dr. Thanh-Sach Le and MSc Tram Tran\par}
+  \vfill
+  {\large Ho Chi Minh City, October 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+This report describes a desktop application, written in Python, that covers both parts of Assignment~1: the rendering of 2D and 3D shapes (Part~1) and the visualization of atoms and molecules (Part~2). Three workspaces are provided and selected from the menu bar: \emph{shapes} for Part~1, and \emph{bohr atom} and \emph{molecule} for Part~2. All drawing is performed with the OpenGL 4.1 core profile and with GLSL shaders written for the project.
+
+The full source code is available at \url{https://github.com/thanhson0304/cg261}, in the folder \texttt{asmt1}.
+
+The report is organized as follows. Section~\ref{sec:setup} lists the dependencies and the steps needed to run the program, and Section~\ref{sec:architecture} describes its architecture and components. Section~\ref{sec:mvp} derives the model, view and projection matrices. Sections~\ref{sec:part1} and~\ref{sec:part2} explain how the features of the two parts are implemented. User instructions are given in Section~\ref{sec:guide} and screenshots in Section~\ref{sec:screenshots}. Section~\ref{sec:notes} closes the report with notes on the development process.
+
+\section{Setup and Running}\label{sec:setup}
+
+\subsection{Dependencies}
+
+Python 3.12 and a graphics driver with OpenGL 3.3 or newer are required. The Python packages are pinned in \texttt{asmt1/requirements.txt} and listed in Table~\ref{tab:packages}.
+
+\begin{table}[H]
+  \centering
+  \caption{Python packages pinned in \texttt{asmt1/requirements.txt}.}
+  \label{tab:packages}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Package & Version & Purpose \\
+    \midrule
+    imgui-bundle & 1.92.900 & Window, menus, panels and file dialogs \\
+    PyOpenGL & 3.1.10 & OpenGL bindings \\
+    PyGLM & 2.8.3 & Vectors and the model, view and projection matrices \\
+    NumPy & 2.5.3 & Vertex arrays and numerical computation \\
+    Pillow & 12.3.0 & Reading texture images and writing screenshots \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Installation and Launch}
+
+A virtual environment is created and the packages are installed with the following commands, run from the root of the repository or of the unpacked source package:
+\begin{verbatim}
+python3.12 -m venv venv_cg261
+source venv_cg261/bin/activate      (Windows: venv_cg261\Scripts\activate)
+pip install -r asmt1/requirements.txt
+cd asmt1
+python main.py
+\end{verbatim}
+
+No further configuration is required. The textures, models, molecule files and element table needed at run time are stored in \texttt{asmt1/assets}. Screenshots are written to \texttt{asmt1/screenshots}, which is created when the first screenshot is taken. The program was developed and tested on macOS, where OpenGL is limited to the 4.1 core profile; it has not been tested on Windows or Linux.
+
+\section{Architecture and Components}\label{sec:architecture}
+
+\subsection{Libraries and Project Code}
+
+In line with the course rules, third-party code is limited to the user interface and to vector and matrix arithmetic. Everything else is implemented in the project code:
+\begin{itemize}
+  \item every mesh, that is, the vertex positions, normals, texture coordinates, colors and triangle indices of the 2D shapes, the solids, the formula surface, the orbit rings, the atoms and the bonds;
+  \item the readers for .obj and .ply files;
+  \item the shaders, the scene graph, the orbit camera and the handling of mouse and keyboard input;
+  \item the electron positions and motion of the Bohr model, the ball-and-stick geometry and the vibration analysis.
+\end{itemize}
+
+\subsection{Modules}
+
+The code is divided into five packages: \texttt{app} for the window and the user interface, \texttt{render} for OpenGL, \texttt{scene} for the scene graph, \texttt{shapes} for mesh generation and \texttt{chemistry} for Part~2. The role of each file is summarized in Table~\ref{tab:modules}.
+
+\begin{xltabular}{\linewidth}{@{}p{4.3cm}X@{}}
+\caption{Files of the application and their roles.}\label{tab:modules}\\
+\toprule
+File & Role \\
+\midrule
+\endfirsthead
+\caption[]{Files of the application and their roles (continued).}\\
+\toprule
+File & Role \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{main.py} & Entry point of the application. \\
+\texttt{app/application.py} & Window, menu bar, workspaces, frame loop and shortcut keys. \\
+\texttt{app/shapes\_panel.py} & Shapes workspace: list of scene objects and properties of the selected object. \\
+\texttt{app/atom\_panel.py} & Bohr atom workspace. \\
+\texttt{app/molecule\_panel.py} & Molecule workspace with the atom and bond editor. \\
+\texttt{app/camera\_input.py} & Conversion of mouse and keyboard input into camera rotation, panning and zoom. \\
+\texttt{app/file\_dialogs.py} & Native open and save dialogs. \\
+\texttt{render/camera.py} & Orbit camera: eye position, view matrix and projection matrix. \\
+\texttt{render/renderer.py} & Per-frame state, traversal of the scene graph and choice of the shader program for each render mode. \\
+\texttt{render/shader\_program.py} & Compilation and linking of shaders, upload of uniforms. \\
+\texttt{render/gpu\_mesh.py} & Vertex array object, vertex and index buffers, draw calls. \\
+\texttt{render/texture.py} & Image textures with mipmaps and the default checkerboard. \\
+\texttt{render/screenshot.py} & Reading of the framebuffer and saving as PNG. \\
+\texttt{render/shaders/} & Flat color, Gouraud and Phong shader programs. \\
+\texttt{scene/scene\_node.py} & Scene graph nodes and material settings. \\
+\texttt{shapes/mesh\_data.py} & Mesh structure, grid triangulation, vertex normals and merging of meshes. \\
+\texttt{shapes/shapes\_2d.py} & The nine 2D shapes. \\
+\texttt{shapes/solids.py} & The solids. \\
+\texttt{shapes/surface.py} & Checking of formulas and the mesh of $z = f(x, y)$. \\
+\texttt{shapes/model\_import.py} & Readers for .obj and .ply files. \\
+\texttt{chemistry/elements.py} & Element table with symbols, names, CPK colors, covalent radii, atomic weights and electrons per shell. \\
+\texttt{chemistry/bohr\_atom.py} & Nucleus, shells, orbit rings and electrons of the Bohr model. \\
+\texttt{chemistry/ball\_and\_stick.py} & Atom spheres and bond cylinders. \\
+\texttt{chemistry/molecule.py} & Molecule data, JSON input and output, bond detection. \\
+\texttt{chemistry/vibration.py} & Force field and normal modes. \\
+\end{xltabular}
+
+\subsection{Frame Cycle}
+
+Two callbacks are invoked by the window runner in every frame. In the first one, the 3D scene is drawn:
+\begin{enumerate}
+  \item the viewport is set to the framebuffer size, which is twice the window size on a Retina display;
+  \item the color and depth buffers are cleared, the depth test is enabled and face culling is disabled;
+  \item the view matrix, the projection matrix, the camera position and the light settings are sent to the three shader programs;
+  \item the reference grid and axes are drawn, followed by the scene graph of the active workspace.
+\end{enumerate}
+The scene graph is traversed from its root. The world matrix of each node is obtained by multiplying the world matrix of its parent by the local matrix of the node, and the mesh of the node is drawn with this matrix. When a screenshot is requested, the framebuffer is read at this point, so the panels are not included in the image.
+
+In the second callback, the user interface is built. Camera input and shortcut keys are processed, the menus and panels are drawn, and the animation of the active workspace is advanced by a fixed step of $1/60$~s per frame.
+
+\subsection{Mesh Representation}\label{sec:mesh}
+
+All shape functions return the same mesh structure: arrays of positions, normals, colors and texture coordinates with one entry per vertex, and an array of triangles with three vertex indices each. Lines, such as those of the grid and the axes, are stored as pairs of indices instead. Vertices on hard edges, for example at the corners of a cube, are repeated once per face so that each face has its own normal. On the GPU, each mesh is held in one vertex array object with buffers for position, normal, color and texture coordinate (attribute locations 0 to 3) and a 32-bit index buffer, and it is drawn with \texttt{glDrawElements}.
+
+The normals of the 2D shapes and of the solids follow from their formulas (Section~\ref{sec:geometry}). For the formula surface and for imported models, each vertex normal is computed as the normalized sum of the normals of the surrounding triangles,
+\begin{equation}
+  \mathbf{n}_v = \frac{\sum_{t \ni v} (\mathbf{p}_1 - \mathbf{p}_0) \times (\mathbf{p}_2 - \mathbf{p}_0)}{\left\lVert \sum_{t \ni v} (\mathbf{p}_1 - \mathbf{p}_0) \times (\mathbf{p}_2 - \mathbf{p}_0) \right\rVert},
+  \label{eq:normals}
+\end{equation}
+where $\mathbf{p}_0$, $\mathbf{p}_1$ and $\mathbf{p}_2$ are the corners of triangle $t$. Since the length of a cross product equals twice the area of the triangle, larger triangles contribute more to the sum without any explicit weights.
+
+\section{Model, View and Projection Matrices}\label{sec:mvp}
+
+In every vertex shader, the clip-space position of a vertex $\mathbf{p} = (x, y, z, 1)^T$ is computed as
+\begin{equation}
+  \mathbf{p}_{\text{clip}} = P \, V \, M \, \mathbf{p},
+  \label{eq:mvp}
+\end{equation}
+where $M$ is the model matrix, $V$ the view matrix and $P$ the projection matrix. The three matrices are built with PyGLM functions. This section shows what each function computes and how its inputs are chosen in the program. All formulas below were checked numerically against the results of PyGLM; the largest difference was about $10^{-7}$, which is the rounding error of 32-bit floats.
+
+\subsection{Model Matrix}
+
+A translation $\mathbf{t}$, rotation angles $\alpha$, $\beta$ and $\gamma$ about the $x$, $y$ and $z$ axes, and a scale $\mathbf{s}$ are stored in each scene node. The local matrix of the node is composed as
+\begin{equation}
+  M_{\text{local}} = T(\mathbf{t}) \, R_z(\gamma) \, R_y(\beta) \, R_x(\alpha) \, S(\mathbf{s}),
+  \label{eq:model}
+\end{equation}
+so a vertex is first scaled, then rotated about $x$, $y$ and $z$ in this order, and finally translated. The factors are
+\[
+  T(\mathbf{t}) = \begin{pmatrix} 1 & 0 & 0 & t_x \\ 0 & 1 & 0 & t_y \\ 0 & 0 & 1 & t_z \\ 0 & 0 & 0 & 1 \end{pmatrix}, \qquad
+  S(\mathbf{s}) = \begin{pmatrix} s_x & 0 & 0 & 0 \\ 0 & s_y & 0 & 0 \\ 0 & 0 & s_z & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix},
+\]
+\[
+  R_x = \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & c & -s & 0 \\ 0 & s & c & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}, \qquad
+  R_y = \begin{pmatrix} c & 0 & s & 0 \\ 0 & 1 & 0 & 0 \\ -s & 0 & c & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}, \qquad
+  R_z = \begin{pmatrix} c & -s & 0 & 0 \\ s & c & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix},
+\]
+where $c$ and $s$ denote the cosine and the sine of the respective angle. A positive angle gives a counterclockwise rotation when viewed from the positive end of the axis. The matrix of Equation~\eqref{eq:model} is displayed live in the properties panel of the selected object.
+
+For a node nested inside other nodes, the world matrix is the product of the local matrices along the path from the root,
+\begin{equation}
+  M = M_{\text{local}}^{(\text{root})} \cdots M_{\text{local}}^{(\text{parent})} \, M_{\text{local}}^{(\text{node})}.
+\end{equation}
+This hierarchy is used for the electron animation of the Bohr model (Section~\ref{sec:bohr}).
+
+The bonds of a molecule require a rotation that turns the $+y$ axis onto a bond direction $\mathbf{d}$. This rotation is described by the unit axis $\mathbf{k} = (\hat{\mathbf{y}} \times \mathbf{d}) / \lVert \hat{\mathbf{y}} \times \mathbf{d} \rVert$ and the angle $\theta = \arccos(\hat{\mathbf{y}} \cdot \mathbf{d})$, from which the matrix is obtained with the Rodrigues formula
+\begin{equation}
+  R(\theta, \mathbf{k}) = \cos\theta \, I + \sin\theta \, [\mathbf{k}]_\times + (1 - \cos\theta) \, \mathbf{k}\mathbf{k}^T,
+  \qquad
+  [\mathbf{k}]_\times = \begin{pmatrix} 0 & -k_z & k_y \\ k_z & 0 & -k_x \\ -k_y & k_x & 0 \end{pmatrix}.
+  \label{eq:rodrigues}
+\end{equation}
+The cross product vanishes when $\mathbf{d}$ is parallel to the $y$ axis, so two special cases are handled separately: the identity is used for $\mathbf{d} = +\hat{\mathbf{y}}$, and a rotation by $\pi$ about the $x$ axis is used for $\mathbf{d} = -\hat{\mathbf{y}}$.
+
+\subsection{View Matrix}
+
+The camera is placed on a sphere of radius $d$ around a target point $\mathbf{c}$, and its position on this sphere is given by a yaw angle $\psi$ and a pitch angle $\varphi$:
+\begin{equation}
+  \mathbf{e} = \mathbf{c} + d \, (\cos\varphi \sin\psi,\; \sin\varphi,\; \cos\varphi \cos\psi).
+\end{equation}
+The initial view uses $d = 7$, $\psi = 30^\circ$ and $\varphi = 20^\circ$. The pitch is limited to the range from $-89^\circ$ to $89^\circ$, so the viewing direction never becomes parallel to the up vector $\mathbf{u}_0 = (0, 1, 0)$. From the eye $\mathbf{e}$, the target $\mathbf{c}$ and the up vector, an orthonormal camera frame is constructed by the look-at function:
+\begin{equation}
+  \mathbf{z}_c = \frac{\mathbf{e} - \mathbf{c}}{\lVert \mathbf{e} - \mathbf{c} \rVert}, \qquad
+  \mathbf{x}_c = \frac{\mathbf{u}_0 \times \mathbf{z}_c}{\lVert \mathbf{u}_0 \times \mathbf{z}_c \rVert}, \qquad
+  \mathbf{y}_c = \mathbf{z}_c \times \mathbf{x}_c.
+\end{equation}
+The view matrix is the inverse of the camera placement. The eye is first moved to the origin, and the frame is then rotated so that $\mathbf{x}_c$, $\mathbf{y}_c$ and $\mathbf{z}_c$ are mapped to the $x$, $y$ and $z$ axes:
+\begin{equation}
+  V = \begin{pmatrix}
+    x_{c,x} & x_{c,y} & x_{c,z} & -\mathbf{x}_c \cdot \mathbf{e} \\
+    y_{c,x} & y_{c,y} & y_{c,z} & -\mathbf{y}_c \cdot \mathbf{e} \\
+    z_{c,x} & z_{c,y} & z_{c,z} & -\mathbf{z}_c \cdot \mathbf{e} \\
+    0 & 0 & 0 & 1
+  \end{pmatrix}.
+  \label{eq:view}
+\end{equation}
+As a result, the camera looks along the negative $z$ axis of camera space.
+
+The camera controls act on the parameters of this construction. A rotation changes $\psi$ and $\varphi$ by $0.4^\circ$ per pixel of mouse motion, and each scroll step multiplies $d$ by $0.88$, with $d$ kept between $0.2$ and $500$. For panning, $\mathbf{x}_c$ and $\mathbf{y}_c$ are read back from the first two rows of $V$, and a mouse motion of $(\Delta x, \Delta y)$ pixels moves the target by $0.0015\,d\,(\Delta y\,\mathbf{y}_c - \Delta x\,\mathbf{x}_c)$. Because this step is proportional to $d$, a drag moves the scene by roughly the same screen distance at any zoom level.
+
+\subsection{Projection Matrix}
+
+\subsubsection{Perspective Projection}
+
+The vertical field of view $\theta$ is $45^\circ$ by default and can be set between $20^\circ$ and $90^\circ$. The aspect ratio $a$ is the framebuffer width divided by its height. With $g = 1/\tan(\theta/2)$ and the near and far distances $n$ and $f$, the perspective matrix is
+\begin{equation}
+  P_{\text{persp}} = \begin{pmatrix}
+    g / a & 0 & 0 & 0 \\
+    0 & g & 0 & 0 \\
+    0 & 0 & -\dfrac{f + n}{f - n} & -\dfrac{2 f n}{f - n} \\
+    0 & 0 & -1 & 0
+  \end{pmatrix}.
+  \label{eq:perspective}
+\end{equation}
+The last row sets $w_{\text{clip}} = -z_e$, where $z_e < 0$ is the depth of the point in camera space, so the perspective divide is carried out by the division by $w_{\text{clip}}$ after clipping. The first two rows map the edges of the field of view to $\pm 1$. The third row has the form $A z_e + B$ and is chosen so that $z_e = -n$ is mapped to the depth $-1$ and $z_e = -f$ to the depth $+1$ after the divide. Solving $(-A n + B)/n = -1$ and $(-A f + B)/f = 1$ gives $A = -(f + n)/(f - n)$ and $B = -2fn/(f - n)$.
+
+The clipping distances are tied to the camera distance through $n = \max(0.01,\; 0.01\,d)$ and $f = 10\,d + 100$. In this way the ratio $f/n$ stays bounded, and sufficient depth precision is kept when zooming far in or out.
+
+\subsubsection{Orthographic Projection}
+
+When orthographic projection is selected in the view menu, the half height of the view volume is set to $h_y = d \tan(\theta/2)$ and the half width to $h_x = a\,h_y$. This is the height covered by the perspective view at the distance of the target, so objects near the target keep their size when the projection is switched. The general orthographic matrix for the box $[x_0, x_1] \times [y_0, y_1]$ with near and far distances $z_0$ and $z_1$ is
+\begin{equation}
+  P_{\text{ortho}} = \begin{pmatrix}
+    \frac{2}{x_1 - x_0} & 0 & 0 & -\frac{x_1 + x_0}{x_1 - x_0} \\
+    0 & \frac{2}{y_1 - y_0} & 0 & -\frac{y_1 + y_0}{y_1 - y_0} \\
+    0 & 0 & -\frac{2}{z_1 - z_0} & -\frac{z_1 + z_0}{z_1 - z_0} \\
+    0 & 0 & 0 & 1
+  \end{pmatrix}.
+\end{equation}
+It is evaluated with $x_0 = -h_x$, $x_1 = h_x$, $y_0 = -h_y$, $y_1 = h_y$, $z_0 = -f$ and $z_1 = f$, which reduces it to $\operatorname{diag}(1/h_x,\; 1/h_y,\; -1/f,\; 1)$.
+
+\subsubsection{Framing a Group of Objects}
+
+The camera distance used by the \emph{arrange in a row} function follows from the field of view. A sphere of radius $\rho$ around the target touches the boundary of the viewing cone with half angle $\theta/2$ when $d = \rho / \sin(\theta/2)$. The distance is therefore set to $d = \max(1,\; 1.15\,\rho / \sin(\theta/2))$, where the factor $1.15$ provides a margin.
+
+\subsection{Normal Matrix}
+
+Under a non-uniform scale, normals cannot be transformed with $M$, because they would no longer be perpendicular to the surface. Let $M_3$ denote the upper-left $3 \times 3$ block of $M$, since translation does not affect directions. A tangent vector $\mathbf{a}$ is transformed as $\mathbf{a}' = M_3 \mathbf{a}$. If the normal is transformed as $\mathbf{n}' = (M_3^{-1})^T \mathbf{n}$, then
+\begin{equation}
+  \mathbf{n}'^T \mathbf{a}' = \mathbf{n}^T M_3^{-1} M_3 \, \mathbf{a} = \mathbf{n}^T \mathbf{a} = 0,
+\end{equation}
+so perpendicularity is preserved. The normal matrix $N = (M_3^{-1})^T$ is computed for every drawn mesh and passed to the shaders, where $N\mathbf{n}$ is normalized.
+
+\subsection{From Vertex to Pixel}
+
+In the vertex shaders, the world position $\mathbf{p}_w = M\mathbf{p}$ is computed for lighting, and the clip-space position $P V \mathbf{p}_w$ is written to \texttt{gl\_Position}. OpenGL then clips the primitives, divides by $w_{\text{clip}}$ to obtain normalized device coordinates in $[-1, 1]^3$, and maps them to pixels through the viewport transform
+\begin{equation}
+  x_{\text{pixel}} = \tfrac{1}{2}(x_{\text{ndc}} + 1)\,W, \qquad y_{\text{pixel}} = \tfrac{1}{2}(y_{\text{ndc}} + 1)\,H,
+\end{equation}
+where $W$ and $H$ are the width and height of the framebuffer. Hidden surfaces are removed by the depth test, which keeps the nearest fragment.
+
+\section{Part 1: Shapes and Rendering}\label{sec:part1}
+
+\subsection{Geometry of the Shapes}\label{sec:geometry}
+
+Nine 2D shapes (triangle, rectangle, pentagon, regular hexagon, circle, ellipse, trapezoid, star and arrow) and nine solids (cube, sphere, cylinder, cone, truncated cone, tetrahedron, torus, prism and square pyramid) are provided. Their meshes are computed as described below.
+
+\subsubsection{2D Shapes}
+
+All 2D shapes lie in the plane $z = 0$, with the normal $(0, 0, 1)$ and texture coordinates derived from the bounding box. The vertices of a regular polygon with $m$ sides and radius $r$ are
+\begin{equation}
+  \mathbf{p}_k = (r\cos\phi_k,\; r\sin\phi_k), \qquad \phi_k = 90^\circ + \frac{360^\circ k}{m}, \qquad k = 0, \dots, m - 1.
+\end{equation}
+The triangle, the pentagon and the regular hexagon are generated in this way, while the rectangle and the trapezoid are given by their corner points. A convex outline $\mathbf{p}_0, \dots, \mathbf{p}_{m-1}$ is filled with the triangle fan $(\mathbf{p}_0, \mathbf{p}_i, \mathbf{p}_{i+1})$ for $i = 1, \dots, m - 2$.
+
+The circle and the ellipse are approximated by 64 outline points, with radii $1.3$ and $0.75$ for the ellipse, and are filled with a fan around an added center point. The star is built from 10 outline points that alternate between the outer radius $R = 1$ and the inner radius $R \cos 72^\circ / \cos 36^\circ$, which places each inner point on the line between two outer points. Since this outline is not convex, a fan around the center is used as well. The arrow consists of 7 points and 5 explicitly listed triangles.
+
+\subsubsection{Polyhedra}
+
+The cube, the tetrahedron, the square pyramid and the prism are defined by their corner points and faces and are passed to a common polyhedron builder. For each face, the normal $(\mathbf{p}_1 - \mathbf{p}_0) \times (\mathbf{p}_2 - \mathbf{p}_0)$ is computed and compared with the direction from the center of the solid to the center of the face. If the two point in opposite directions, the order of the corners is reversed so that the face points outward. Each face then receives its own vertices, planar texture coordinates and a triangle fan. In the tetrahedron, the apex is placed at $(0, R, 0)$ and the base at the height $-R/3$ on a circle of radius $2\sqrt{2}R/3$, which makes all edges equal in length.
+
+\subsubsection{Sphere and Torus}
+
+The sphere and the torus are generated from parametric grids, and the grid parameters are used as texture coordinates. Each grid cell with corners $ll$, $lr$, $ur$ and $ul$ is split into the triangles $(ll, lr, ur)$ and $(ll, ur, ul)$. The sphere uses 32 steps of the latitude $\varphi \in [-90^\circ, 90^\circ]$ and 64 steps of the longitude $\lambda \in [0^\circ, 360^\circ]$:
+\begin{equation}
+  \mathbf{n}(\varphi, \lambda) = (\cos\varphi\sin\lambda,\; \sin\varphi,\; \cos\varphi\cos\lambda), \qquad \mathbf{p} = r\,\mathbf{n}.
+\end{equation}
+The torus, with ring radius $R = 0.8$ and tube radius $r = 0.3$, uses 64 steps of the ring angle $u$ and 32 steps of the tube angle $v$:
+\begin{equation}
+  \mathbf{n}(u, v) = (\cos v \sin u,\; \sin v,\; \cos v \cos u), \qquad \mathbf{p} = (R\sin u,\; 0,\; R\cos u) + r\,\mathbf{n}.
+\end{equation}
+
+\subsubsection{Cylinder and Cones}
+
+The cylinder, the cone and the truncated cone are produced by one frustum function with bottom radius $r_1$, top radius $r_2$ and height $h$; the cylinder corresponds to $r_1 = r_2$ and the cone to $r_2 = 0$. The side surface is a grid over the angle $\phi$ and the height, with the normal
+\begin{equation}
+  \mathbf{n}(\phi) \propto (h\sin\phi,\; r_1 - r_2,\; h\cos\phi),
+\end{equation}
+which is perpendicular to the slanted side. The ends are closed by optional disks, which are filled with triangle fans.
+
+\subsubsection{Surface $z = f(x, y)$}
+
+For the formula surface, a grid of $(N + 1) \times (N + 1)$ points is laid over the chosen $x$ and $y$ ranges, with $N = 80$ by default. The value of the formula is used as the height and stored in the vertex $(x, z, -y)$, so that the $z$ axis of the formula points up in the scene. The normals are computed with Equation~\eqref{eq:normals}. Triangles with a corner where the formula is undefined or infinite, such as $1/x$ at $x = 0$, are dropped.
+
+Typed text must not be able to execute arbitrary Python code. The formula is therefore parsed with the \texttt{ast} module of Python and accepted only if it consists of numbers, the names \texttt{x}, \texttt{y}, \texttt{pi} and \texttt{e}, arithmetic operators and the functions sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, exp, log, log10, sqrt, abs, floor, ceil, sign, min and max. Both \verb|^| and \verb|**| denote a power. The checked formula is evaluated on the whole grid at once with NumPy.
+
+\subsection{Model Import}\label{sec:import}
+
+Models are read by parsers written for the project. From OBJ files, positions with optional vertex colors, texture coordinates and faces with any number of corners are read. All index forms (\texttt{v}, \texttt{v/vt}, \texttt{v//vn} and \texttt{v/vt/vn}), negative indices, comments and continued lines are supported. PLY files are accepted in text form and in binary form with either byte order, including extra elements, vertex colors, and texture coordinates given per vertex or per face corner.
+
+Each polygon with corners $c_0, \dots, c_{m-1}$ is split into the fan $(c_0, c_i, c_{i+1})$. In OBJ files, positions and texture coordinates are indexed separately, whereas OpenGL expects a single index per vertex. One vertex is therefore created for every distinct pair of position and texture coordinate. The normals are computed per position before this split, so both copies of a vertex on a texture seam receive the same normal and the shading remains smooth across the seam. Finally, the model is centered and scaled so that its largest side has length 2. If no texture coordinates are present, spherical coordinates around the center are used instead.
+
+\subsection{Render Modes}
+
+The render mode is chosen per object. The five modes and their implementation are summarized in Table~\ref{tab:modes}.
+
+\begin{table}[H]
+  \centering
+  \caption{Render modes.}
+  \label{tab:modes}
+  \begin{tabularx}{\linewidth}{@{}p{2.4cm}X@{}}
+    \toprule
+    Mode & Implementation \\
+    \midrule
+    Flat color & One uniform color, without lighting. \\
+    Gouraud & The lighting model is evaluated per vertex in the vertex shader, and the resulting colors are interpolated across each triangle. The base color is either the vertex color, which is enabled by default for new objects, or the object color. \\
+    Phong & Normals and positions are interpolated, and the lighting model is evaluated per fragment. \\
+    Texture & Phong lighting with the base color sampled from a texture: a $512 \times 512$ checkerboard by default, or an image file selected by the user. Images are flipped vertically when loaded, because image rows start at the top while texture coordinates start at the bottom. \\
+    Wireframe & The flat color program is used with the polygon mode set to lines, so only the three edges of each triangle are rasterized. The polygon mode is reset to fill after the object is drawn. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Lighting}
+
+Both lit modes use the Phong reflection model. With the base color $\mathbf{C}$, the light color $\mathbf{L}$, the unit normal $\mathbf{n}$, the unit vector $\mathbf{l}$ towards the light, the unit vector $\mathbf{v}$ towards the camera and the reflected light direction $\mathbf{r} = 2(\mathbf{n}\cdot\mathbf{l})\,\mathbf{n} - \mathbf{l}$, the color is
+\begin{equation}
+  \mathbf{I} = k_a\,\mathbf{C} + k_d \max(\mathbf{n}\cdot\mathbf{l}, 0)\,\mathbf{C} \odot \mathbf{L} + k_s \max(\mathbf{v}\cdot\mathbf{r}, 0)^{\sigma}\,\mathbf{L},
+\end{equation}
+where $\odot$ denotes the componentwise product, and the specular term is applied only where $\mathbf{n}\cdot\mathbf{l} > 0$. The default values are $k_a = 0.2$, $k_d = 0.8$, $k_s = 0.5$ and the shininess $\sigma = 32$, with a white light at $(4, 6, 5)$; all of them can be changed in the lighting panel.
+
+Face culling is disabled, and both sides of each surface are lit. In the Gouraud shader, one color is computed with $\mathbf{n}$ and one with $-\mathbf{n}$, and one of the two is selected in the fragment shader according to the facing of the triangle. In the Phong shader, the normal is flipped on back faces.
+
+\section{Part 2: Atoms and Molecules}\label{sec:part2}
+
+\subsection{Bohr Model}\label{sec:bohr}
+
+Any of the 118 elements can be selected. The number of electrons in each shell is taken from an element table converted from \cite{elements, shells}. Configurations that are only predicted, from meitnerium to oganesson, are marked as such in the panel. The nucleus is drawn as a sphere, each shell as a thin torus and each electron as a small sphere.
+
+In the Bohr model, the radius of orbit $n$ satisfies $r_n \propto n^2/Z$ and the speed $v_n \propto Z/n$, so the angular speed $\omega_n = v_n/r_n$ is proportional to $Z^2/n^3$. Since $Z$ is fixed within one atom, only the dependence on the shell number is kept. Two orbit models are offered:
+\begin{itemize}
+  \item evenly spaced shells, with $r_n = 0.9 + 0.7(n - 1)$ and $\omega_n = 120^\circ/n$ per second, which keeps heavy atoms readable;
+  \item Bohr scaling, with $r_n = 0.6\,n^2$ and $\omega_n = 120^\circ/n^3$ per second.
+\end{itemize}
+
+The $N_n$ electrons of shell $n$ are spaced evenly. Electron $k$ is placed at the angle $\theta_k = 2\pi k/N_n$, at the local position $(r_n\cos\theta_k,\; 0,\; r_n\sin\theta_k)$ in the plane of the shell. The electrons are attached to a spinner node, which is in turn attached to a pivot node of the shell, so the world matrix of an electron is
+\begin{equation}
+  M_{\text{electron}} = R_y(\beta_n)\,R_x(\alpha_n)\; R_y(\omega_n t)\; T(r_n\cos\theta_k,\, 0,\, r_n\sin\theta_k)\; S(\rho_e),
+\end{equation}
+where $\rho_e$ is the electron radius. Only the spinner angle $\omega_n t$ changes from frame to frame, so all electrons of a shell move together and their spacing is preserved. The pivot angles $(\alpha_n, \beta_n)$ are $(90^\circ, 0^\circ)$ for flat shells, which places all orbits in the $xy$ plane, and they differ from shell to shell when tilted 3D shells are selected. With Bohr scaling, the outer shell of a heavy atom is up to 49 times larger than the first one, so the electron radius and the ring thickness are increased with the size of the atom.
+
+\subsection{Ball-and-Stick Molecules}
+
+Atoms are drawn as spheres in CPK colors \cite{cpk}, with oxygen red, hydrogen white, carbon black and nitrogen blue. The radius of each sphere equals the covalent radius of the element \cite{covalent}, multiplied by an atom scale factor of 0.5 by default.
+
+Presets are provided for H$_2$O, CO$_2$, CH$_4$ and NH$_3$. They are built from experimental bond lengths and angles, for example an O-H length of 0.9584\,\AA{} and an H-O-H angle of $104.5^\circ$ for water \cite{water}; the data for carbon dioxide and ammonia are taken from \cite{co2} and \cite{ammonia}. Atom positions are given in \AA.
+
+Each bond from atom position $\mathbf{a}$ to $\mathbf{b}$, with length $L$ and direction $\mathbf{d} = (\mathbf{b} - \mathbf{a})/L$, is drawn as two half cylinders, each in the color of the atom at its end. A unit cylinder extending from $y = 0$ to $y = 1$ is placed with the matrix
+\begin{equation}
+  M_{\text{half}} = T(\mathbf{a}_h)\; R(\hat{\mathbf{y}} \to \mathbf{d})\; S(\rho_b,\, L/2,\, \rho_b),
+\end{equation}
+where $\mathbf{a}_h$ is $\mathbf{a}$ for the first half and the midpoint of the bond for the second, $\rho_b$ is the bond radius, and $R(\hat{\mathbf{y}} \to \mathbf{d})$ is the rotation of Equation~\eqref{eq:rodrigues}. Double and triple bonds are drawn as parallel, thinner cylinders, offset along a direction perpendicular to $\mathbf{d}$.
+
+Bonds can also be detected from the geometry. Atoms $i$ and $j$ are considered bonded when
+\begin{equation}
+  \lVert \mathbf{p}_i - \mathbf{p}_j \rVert \le \tau\,(r_i + r_j),
+\end{equation}
+where $r_i$ and $r_j$ are the covalent radii and the tolerance $\tau$ is 1.2 by default.
+
+\subsection{Rotation and Vibration}
+
+The molecule can be rotated about the vertical axis through its root node, and it can vibrate along one of its normal modes. For the vibration, a simple force field is built from the bonds and the bond angles:
+\begin{equation}
+  E = \frac{1}{2}\sum_{\text{bonds}} k_b\,(L - L_0)^2 + \frac{1}{2}\sum_{\text{angles}} k_\vartheta\,(\vartheta - \vartheta_0)^2,
+\end{equation}
+where $k_b$ equals the bond order, $k_\vartheta = 0.1$, and $L_0$ and $\vartheta_0$ are the bond lengths and angles of the input structure. The second derivatives of $E$ are computed by central differences with a step of $10^{-4}$, the resulting matrix is mass weighted as $H_{ij}/\sqrt{m_i m_j}$, and its eigenvectors are taken as the normal modes. Eigenvalues below $10^{-6}$ times the largest one belong to translations and rotations (six of them, or five for the linear CO$_2$) and are discarded. This leaves $3N - 6$ modes, or $3N - 5$ for CO$_2$: 3 for water, 4 for carbon dioxide, 9 for methane and 6 for ammonia.
+
+Each mode is listed as a bend, a symmetric stretch or an asymmetric stretch, together with its frequency relative to the highest one, $\sqrt{\lambda/\lambda_{\max}}$. Since the force constants are not fitted to real molecules, the number and the types of the modes are meaningful, while the frequency values are only qualitative.
+
+\section{User Guide}\label{sec:guide}
+
+\subsection{Camera and Keyboard Controls}
+
+The camera controls and shortcut keys are listed in Table~\ref{tab:controls}. Mouse and keyboard input reaches the 3D view only while the pointer is not over a panel.
+
+\begin{table}[H]
+  \centering
+  \caption{Camera controls and shortcut keys.}
+  \label{tab:controls}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Input & Effect \\
+    \midrule
+    Left mouse drag & Rotation of the camera around the target \\
+    Right mouse drag, or shift with left drag & Panning \\
+    Scroll wheel & Zoom \\
+    Arrow keys & Rotation \\
+    Shift with arrow keys & Panning \\
+    \texttt{+} and \texttt{-} & Zoom \\
+    \texttt{r} & Reset of the camera \\
+    \texttt{p} & Screenshot \\
+    Delete & Removal of the selected shape \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Menus}
+
+The entries of the menu bar are listed in Table~\ref{tab:menus}. The \emph{lighting and background} window contains the light position and color, the ambient, diffuse and specular strengths, the shininess, the background color and the field of view.
+
+\begin{table}[H]
+  \centering
+  \caption{Menu bar.}
+  \label{tab:menus}
+  \begin{tabularx}{\linewidth}{@{}p{2.4cm}X@{}}
+    \toprule
+    Menu & Entries \\
+    \midrule
+    file & load texture for selected shape, import model (.obj / .ply), open molecule json, save molecule json, save screenshot, quit \\
+    add & 2d shapes, 3d solids, surface $z = f(x, y)$, model from .obj / .ply file \\
+    workspace & shapes, bohr atom, molecule \\
+    view & reset camera, orthographic projection, show grid, show axes, lighting and background \\
+    help & controls \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Shapes Workspace}
+
+Shapes are added from the \emph{add} menu or with the \emph{add...} button of the \emph{scene objects} panel, and each new object is placed at the camera target. An object is selected by clicking its name in the list. Its vertex and triangle counts, render mode, color, the \emph{use vertex colors} option and the texture buttons \emph{load texture image...} and \emph{use checkerboard} are then shown in the \emph{object properties} panel. Under \emph{transform}, the translation, rotation and scale are edited by dragging the fields or reset with \emph{reset transform}, and the resulting model matrix is shown below them.
+
+For a formula surface, the formula is entered after \emph{z =}, the $x$ and $y$ ranges and the resolution are adjusted, and the mesh is regenerated with Enter or the \emph{rebuild surface} button. An invalid formula is reported in red. Models are imported through \emph{file, import model}. Two sample models are included in \texttt{assets/models}: the Spot model \cite{spot}, whose texture is stored in \texttt{assets/textures}, and the Stanford Bunny \cite{bunny}.
+
+With \emph{arrange in a row}, all objects are placed side by side along the $x$ axis with a gap of 0.5, and the camera is moved so that the whole row is visible. Each object occupies a width of twice its bounding radius multiplied by its scale. The selected object is removed with \emph{delete selected} or the Delete key.
+
+\subsection{Bohr Atom Workspace}
+
+An element is chosen from the list, and the number of electrons in each shell is shown. The orbit model (evenly spaced or Bohr scaling), tilted 3D shells, the visibility of the orbit rings, the electron animation and its speed, and the render mode are set in the same panel.
+
+\subsection{Molecule Workspace}
+
+A molecule is loaded from a preset or from a JSON file. The render mode, the atom scale and the bond radius are set in the panel, where rotation (in degrees per second) and vibration (mode, amplitude in \AA{} and vibrations per second) can also be enabled. In the \emph{atoms and bonds} window, the element and position of each atom are edited, atoms are added and removed, bonds are added and their order (1 to 3) is set, and bonds are detected from the distances with an adjustable tolerance. The edited molecule can be saved as a JSON file.
+
+\subsection{Screenshots}
+
+A screenshot is taken with the \texttt{p} key or with \emph{file, save screenshot}. Only the 3D view, without the panels, is saved in \texttt{asmt1/screenshots}, as \texttt{shapes\_001.png}, \texttt{atom\_<symbol>\_001.png} or \texttt{molecule\_<name>\_001.png}, with the number increasing for each new file.
+
+\section{Screenshots}\label{sec:screenshots}
+
+Figures~\ref{fig:interface} to~\ref{fig:molecule} show the application in use.
+
+\begin{figure}[H]
+  \centering
+  \screenshot{interface.png}{0.85}
+  \caption{Shapes workspace with the list of scene objects and the properties panel.}
+  \label{fig:interface}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \screenshot{shapes.png}{0.85}
+  \caption{Solids, a formula surface and two imported models in different render modes.}
+  \label{fig:shapes}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \screenshot{atom.png}{1.0}
+    \caption{Bohr model of iron with tilted shells.}
+    \label{fig:atom}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \screenshot{molecule.png}{1.0}
+    \caption{Methane vibrating along one of its normal modes.}
+    \label{fig:molecule}
+  \end{minipage}
+\end{figure}
+
+\section{Development Notes}\label{sec:notes}
+
+In the first version, .obj and .ply files were read with the trimesh library. During the progress demo, it was pointed out by the instructor that the meshes of all shapes, models and orbits have to be computed by the submitted code, while libraries are acceptable for the user interface and for the model, view and projection matrices. Readers for both formats were then written from scratch, and trimesh was removed. For validation, the two sample models were loaded with the old and the new version: the triangles, positions, texture coordinates and colors were identical, and the bunny was loaded about twice as fast.
+
+The normals of imported models were also taken from trimesh at first. For the bunny, they came out as zero vectors, because this step of trimesh depends on the SciPy package, which was not installed. The first normals of the formula surface were incorrect next to singular points such as $x = 0$ in $z = 1/x$. Both cases now rely on the area-weighted normals of Equation~\eqref{eq:normals}.
+
+After the review session, the \emph{arrange in a row} button was added so that several objects can be compared side by side. In addition, a texture is now always bound for the Phong program, which removed a driver warning on macOS.
+
+The following material was not created in this project: the element data, namely the names, atomic weights, electrons per shell, CPK colors and covalent radii, which were converted from Wikipedia tables \cite{elements, shells, cpk, covalent}; the bond lengths and angles of the preset molecules \cite{water, co2, ammonia}; the Spot model and its texture \cite{spot}; and the Stanford Bunny \cite{bunny}.
+
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{References}
+
+\bibitem{elements} ``List of Chemical Elements,'' Wikipedia. Aug. 08, 2026. Accessed: Oct. 29, 2026. [Online]. Available: \url{https://en.wikipedia.org/w/index.php?title=List_of_chemical_elements&oldid=1368395676}
+
+\bibitem{shells} ``Electron Shell,'' Wikipedia. Sept. 22, 2026. Accessed: Oct. 29, 2026. [Online]. Available: \url{https://en.wikipedia.org/w/index.php?title=Electron_shell&oldid=1376225331}
+
+\bibitem{cpk} ``CPK Coloring,'' Wikipedia. Aug. 09, 2025. Accessed: Oct. 29, 2026. [Online]. Available: \url{https://en.wikipedia.org/w/index.php?title=CPK_coloring&oldid=1305038263}
+
+\bibitem{covalent} ``Covalent Radius,'' Wikipedia. Mar. 03, 2026. Accessed: Oct. 29, 2026. [Online]. Available: \url{https://en.wikipedia.org/w/index.php?title=Covalent_radius&oldid=1341480590}
+
+\bibitem{water} ``Electromagnetic Absorption by Water,'' Wikipedia, June 29, 2021. \url{https://en.wikipedia.org/wiki/Electromagnetic_absorption_by_water} (accessed Oct. 29, 2026).
+
+\bibitem{co2} ``Carbon Dioxide,'' Wikipedia. Accessed: Oct. 29, 2026. [Online]. Available: \url{https://en.wikipedia.org/w/index.php?title=Carbon_dioxide&oldid=1377189480}
+
+\bibitem{ammonia} ``Ammonia,'' Wikipedia. Accessed: Oct. 29, 2026. [Online]. Available: \url{https://en.wikipedia.org/w/index.php?title=Ammonia&oldid=1373527865}
+
+\bibitem{spot} Keenan Crane and Carnegie Mellon University, ``Keenan Crane - 3D Model Repository,'' Keenan Crane's personal repository. \url{https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/} (accessed Oct. 29, 2026).
+
+\bibitem{bunny} ``The Stanford 3D Scanning Repository,'' graphics.stanford.edu. \url{https://graphics.stanford.edu/data/3Dscanrep/} (accessed Oct. 29, 2026).
+
+\end{thebibliography}
+
+\end{document}

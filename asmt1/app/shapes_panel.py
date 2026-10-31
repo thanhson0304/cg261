@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 from imgui_bundle import imgui
 
 from render.gpu_mesh import gpu_mesh
@@ -16,6 +17,12 @@ image_filters = ["image files", "*.png *.jpg *.jpeg *.bmp *.tga", "all files", "
 model_filters = ["3d models", "*.obj *.ply", "all files", "*"]
 default_colors = [(0.95, 0.55, 0.2), (0.3, 0.7, 0.95), (0.55, 0.85, 0.35), (0.9, 0.4, 0.6), (0.95, 0.85, 0.3), (0.6, 0.5, 0.95)]
 formula_help = "functions: sin cos tan asin acos atan atan2 sinh cosh tanh exp log log10 sqrt abs floor ceil sign min max; constants: pi e; power: ^ or **"
+row_gap = 0.5
+row_view_margin = 1.25
+
+
+def mesh_radius(mesh):
+    return float(np.linalg.norm(mesh.positions, axis=1).max())
 
 
 class surface_settings:
@@ -36,6 +43,7 @@ class shape_entry:
         self.kind = kind
         self.vertex_count = mesh.vertex_count()
         self.triangle_count = mesh.triangle_count()
+        self.bounding_radius = mesh_radius(mesh)
         self.surface = None
         self.uniform_scale = True
 
@@ -108,6 +116,7 @@ class shapes_panel:
         entry.node.mesh = gpu_mesh(mesh)
         entry.vertex_count = mesh.vertex_count()
         entry.triangle_count = mesh.triangle_count()
+        entry.bounding_radius = mesh_radius(mesh)
         self.app.set_status(f"rebuilt {entry.node.name} vertices={entry.vertex_count} triangles={entry.triangle_count}")
 
     def delete_selected(self):
@@ -119,6 +128,20 @@ class shapes_panel:
         del self.entries[self.selected_index]
         self.selected_index = min(self.selected_index, len(self.entries) - 1)
         self.app.set_status(f"deleted {entry.node.name}")
+
+    def arrange_in_row(self):
+        if not self.entries:
+            return
+        footprints = [entry.bounding_radius * max(entry.node.scale) for entry in self.entries]
+        row_width = sum(2.0 * footprint for footprint in footprints) + row_gap * (len(footprints) - 1)
+        left_edge = -row_width / 2.0
+        for entry, footprint in zip(self.entries, footprints):
+            entry.node.translation = [left_edge + footprint, 0.0, 0.0]
+            left_edge += 2.0 * footprint + row_gap
+        self.app.camera.yaw_degrees = 0.0
+        self.app.camera.pitch_degrees = 15.0
+        self.app.camera.frame_radius(row_width / 2.0 * row_view_margin)
+        self.app.set_status(f"arranged {len(self.entries)} objects in a row")
 
     def apply_texture_file(self, file_path):
         entry = self.selected_entry()
@@ -174,6 +197,8 @@ class shapes_panel:
         imgui.same_line()
         if imgui.button("delete selected"):
             self.delete_selected()
+        if imgui.button("arrange in a row"):
+            self.arrange_in_row()
         for index, entry in enumerate(self.entries):
             clicked, _ = imgui.selectable(f"{entry.node.name}##{index}", index == self.selected_index)
             if clicked:

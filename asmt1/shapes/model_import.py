@@ -6,6 +6,7 @@ import numpy as np
 
 from shapes.mesh_data import mesh_data, vertex_normals_from_triangles
 
+# ply type names
 ply_type_codes = {
     "char": "i1",
     "int8": "i1",
@@ -24,13 +25,17 @@ ply_type_codes = {
     "double": "f8",
     "float64": "f8",
 }
+# binary read codes
 struct_letters = {"i1": "b", "u1": "B", "i2": "h", "u2": "H", "i4": "i", "u4": "I", "f4": "f", "f8": "d"}
+# ply byte orders
 ply_byte_orders = {"binary_little_endian": "<", "binary_big_endian": ">"}
+# ply property names
 ply_index_names = ["vertex_indices", "vertex_index"]
 ply_color_names = [("red", "green", "blue"), ("diffuse_red", "diffuse_green", "diffuse_blue")]
 ply_texture_names = [("s", "t"), ("u", "v"), ("texture_u", "texture_v"), ("texture_s", "texture_t")]
 
 
+# parsed model data
 class model_parts:
     def __init__(self, positions, colors, texture_table, polygon_sizes, corner_positions, corner_textures):
         self.positions = np.asarray(positions, dtype=np.float64).reshape(-1, 3)
@@ -41,6 +46,7 @@ class model_parts:
         self.corner_textures = np.asarray(corner_textures, dtype=np.int64).reshape(-1)
 
 
+# ply property
 class ply_property:
     def __init__(self, name, value_type, count_type=None):
         self.name = name
@@ -48,6 +54,7 @@ class ply_property:
         self.count_type = count_type
 
 
+# ply element
 class ply_element:
     def __init__(self, name, count):
         self.name = name
@@ -55,12 +62,14 @@ class ply_element:
         self.properties = []
 
 
+# ply list values
 class ply_list:
     def __init__(self, lengths, items):
         self.lengths = np.asarray(lengths, dtype=np.int64)
         self.items = items
 
 
+# spherical texture coordinates
 def spherical_texture_coordinates(positions):
     lengths = np.linalg.norm(positions, axis=1)
     safe_lengths = np.where(lengths > 1e-12, lengths, 1.0)
@@ -70,6 +79,7 @@ def spherical_texture_coordinates(positions):
     return np.stack([u_values, v_values], axis=1)
 
 
+# obj index
 def resolve_obj_index(token, defined_count):
     index = int(token)
     if index > 0:
@@ -79,6 +89,7 @@ def resolve_obj_index(token, defined_count):
     raise ValueError(f"bad index {token}")
 
 
+# obj colors
 def scaled_obj_colors(color_rows):
     colors = np.asarray(color_rows, dtype=np.float64)
     if colors.max() > 1.0:
@@ -86,6 +97,7 @@ def scaled_obj_colors(color_rows):
     return np.clip(colors, 0.0, 1.0)
 
 
+# obj reader
 def read_obj_file(file_path):
     text = Path(file_path).read_text(encoding="utf-8-sig", errors="replace")
     text = text.replace("\\\r\n", " ").replace("\\\n", " ")
@@ -101,12 +113,15 @@ def read_obj_file(file_path):
             parts = line.split("#", 1)[0].split()
             if not parts:
                 continue
+            # vertex
             if parts[0] == "v":
                 position_rows.append((float(parts[1]), float(parts[2]), float(parts[3])))
                 if len(parts) >= 7:
                     color_rows.append((float(parts[4]), float(parts[5]), float(parts[6])))
+            # texture coordinate
             elif parts[0] == "vt":
                 texture_rows.append((float(parts[1]), float(parts[2]) if len(parts) > 2 else 0.0))
+            # face
             elif parts[0] == "f":
                 for corner in parts[1:]:
                     fields = corner.split("/")
@@ -118,18 +133,21 @@ def read_obj_file(file_path):
                 polygon_sizes.append(len(parts) - 1)
     except (ValueError, IndexError) as error:
         raise ValueError(f"obj line {line_number}: {error}") from None
+    # vertex colors
     colors = None
     if color_rows and len(color_rows) == len(position_rows):
         colors = scaled_obj_colors(color_rows)
     return model_parts(position_rows, colors, texture_rows, polygon_sizes, corner_positions, corner_textures)
 
 
+# ply type check
 def ply_type(type_name):
     if type_name not in ply_type_codes:
         raise ValueError(f"unknown ply type {type_name}")
     return ply_type_codes[type_name]
 
 
+# ply header
 def read_ply_header(data):
     if not data.startswith(b"ply"):
         raise ValueError("not a ply file")
@@ -156,6 +174,7 @@ def read_ply_header(data):
     return file_format, elements, body_start
 
 
+# empty ply element
 def empty_element_values(element):
     values = {}
     for prop in element.properties:
@@ -166,6 +185,7 @@ def empty_element_values(element):
     return values
 
 
+# ply rows to arrays
 def gathered_values(element, scalar_values, list_lengths, list_items):
     values = {}
     for prop in element.properties:
@@ -176,6 +196,7 @@ def gathered_values(element, scalar_values, list_lengths, list_items):
     return values
 
 
+# empty row lists
 def empty_collections(element):
     scalar_values = {prop.name: [] for prop in element.properties if prop.count_type is None}
     list_lengths = {prop.name: [] for prop in element.properties if prop.count_type is not None}
@@ -183,9 +204,11 @@ def empty_collections(element):
     return scalar_values, list_lengths, list_items
 
 
+# text ply element
 def read_ascii_element(numbers, position, element):
     if element.count == 0 or not element.properties:
         return empty_element_values(element), position
+    # first row layout
     layout = []
     row_width = 0
     for prop in element.properties:
@@ -200,6 +223,7 @@ def read_ascii_element(numbers, position, element):
             raise ValueError(f"ply element {element.name} has a negative list length")
         layout.append((prop, row_width, list_length))
         row_width += 1 + list_length
+    # all rows at once
     block_end = position + element.count * row_width
     if block_end <= len(numbers):
         rows = numbers[position:block_end].reshape(element.count, row_width)
@@ -212,9 +236,11 @@ def read_ascii_element(numbers, position, element):
                     items = rows[:, column + 1 : column + 1 + list_length].reshape(-1).astype(prop.value_type)
                     values[prop.name] = ply_list(np.full(element.count, list_length), items)
             return values, block_end
+    # mixed rows
     return read_ascii_rows_one_by_one(numbers, position, element)
 
 
+# text ply rows one by one
 def read_ascii_rows_one_by_one(numbers, position, element):
     scalar_values, list_lengths, list_items = empty_collections(element)
     for row_number in range(element.count):
@@ -234,9 +260,11 @@ def read_ascii_rows_one_by_one(numbers, position, element):
     return gathered_values(element, scalar_values, list_lengths, list_items), position
 
 
+# binary ply element
 def read_binary_element(data, offset, element, byte_order):
     if element.count == 0 or not element.properties:
         return empty_element_values(element), offset
+    # first row layout
     fields = []
     layout = []
     row_end = offset
@@ -256,6 +284,7 @@ def read_binary_element(data, offset, element, byte_order):
         fields.append((f"items_{index}", byte_order + prop.value_type, (list_length,)))
         layout.append((prop, index, list_length))
         row_end += length_size + list_length * np.dtype(prop.value_type).itemsize
+    # all rows at once
     row_type = np.dtype(fields)
     block_end = offset + element.count * row_type.itemsize
     if block_end <= len(data):
@@ -268,9 +297,11 @@ def read_binary_element(data, offset, element, byte_order):
                 else:
                     values[prop.name] = ply_list(np.full(element.count, list_length), rows[f"items_{index}"].reshape(-1))
             return values, block_end
+    # mixed rows
     return read_binary_rows_one_by_one(data, offset, element, byte_order)
 
 
+# binary ply rows one by one
 def read_binary_rows_one_by_one(data, offset, element, byte_order):
     readers = []
     for prop in element.properties:
@@ -296,6 +327,7 @@ def read_binary_rows_one_by_one(data, offset, element, byte_order):
     return gathered_values(element, scalar_values, list_lengths, list_items), offset
 
 
+# ply vertex colors
 def ply_vertex_colors(vertex):
     for names in ply_color_names:
         if all(name in vertex for name in names):
@@ -306,6 +338,7 @@ def ply_vertex_colors(vertex):
     return None
 
 
+# ply texture coordinates
 def ply_texture_coordinates(vertex, face, index_list):
     for u_name, v_name in ply_texture_names:
         if u_name in vertex and v_name in vertex:
@@ -317,16 +350,19 @@ def ply_texture_coordinates(vertex, face, index_list):
     return np.zeros((0, 2)), np.full(len(index_list.items), -1)
 
 
+# ply reader
 def read_ply_file(file_path):
     data = Path(file_path).read_bytes()
     file_format, elements, body_start = read_ply_header(data)
     if file_format != "ascii" and file_format not in ply_byte_orders:
         raise ValueError(f"unsupported ply format {file_format}")
+    # text body as numbers
     numbers = None
     position = body_start
     if file_format == "ascii":
         numbers = np.array(data[body_start:].split(), dtype=np.float64)
         position = 0
+    # elements
     tables = {}
     for element in elements:
         if numbers is not None:
@@ -335,6 +371,7 @@ def read_ply_file(file_path):
             tables[element.name], position = read_binary_element(data, position, element, ply_byte_orders[file_format])
         if "vertex" in tables and "face" in tables:
             break
+    # vertices and faces
     vertex = tables.get("vertex", {})
     face = tables.get("face", {})
     if not all(name in vertex for name in ("x", "y", "z")):
@@ -348,6 +385,7 @@ def read_ply_file(file_path):
     return model_parts(positions, ply_vertex_colors(vertex), texture_table, index_list.lengths, index_list.items, corner_textures)
 
 
+# polygon fan triangulation
 def fan_triangle_corners(polygon_sizes):
     triangle_counts = np.maximum(polygon_sizes - 2, 0)
     polygon_starts = np.cumsum(polygon_sizes) - polygon_sizes
@@ -358,24 +396,29 @@ def fan_triangle_corners(polygon_sizes):
     return np.stack([fan_center, fan_center + fan_step, fan_center + fan_step + 1], axis=1)
 
 
+# model mesh
 def build_model_mesh(parts):
     position_count = len(parts.positions)
     texture_count = len(parts.texture_table)
+    # index checks
     if len(parts.corner_positions) != parts.polygon_sizes.sum():
         raise ValueError("face corner count does not match face sizes")
     if len(parts.corner_positions) and (parts.corner_positions.min() < 0 or parts.corner_positions.max() >= position_count):
         raise ValueError("a face uses a vertex that does not exist")
     if len(parts.corner_textures) and (parts.corner_textures.min() < -1 or parts.corner_textures.max() >= texture_count):
         raise ValueError("a face uses a texture coordinate that does not exist")
+    # triangles
     triangle_corners = fan_triangle_corners(parts.polygon_sizes)
     if len(triangle_corners) == 0:
         raise ValueError("the model has no faces")
     triangle_positions = parts.corner_positions[triangle_corners]
     triangle_textures = parts.corner_textures[triangle_corners]
+    # one vertex per position and texture pair
     corner_keys = triangle_positions.reshape(-1) * (texture_count + 1) + triangle_textures.reshape(-1) + 1
     unique_keys, first_corner, vertex_of_corner = np.unique(corner_keys, return_index=True, return_inverse=True)
     vertex_position_index = triangle_positions.reshape(-1)[first_corner]
     vertex_texture_index = triangle_textures.reshape(-1)[first_corner]
+    # center and scale
     used_positions = parts.positions[vertex_position_index]
     if not np.isfinite(used_positions).all():
         raise ValueError("the model has vertex positions that are not finite")
@@ -383,20 +426,25 @@ def build_model_mesh(parts):
     highest = used_positions.max(axis=0)
     largest_extent = max(float((highest - lowest).max()), 1e-12)
     scaled_positions = (parts.positions - (lowest + highest) / 2.0) * (2.0 / largest_extent)
+    # normals
     position_normals = vertex_normals_from_triangles(scaled_positions, triangle_positions)
     vertex_positions = scaled_positions[vertex_position_index]
+    # texture coordinates
     texture_coordinates = spherical_texture_coordinates(vertex_positions)
     has_texture = vertex_texture_index >= 0
     texture_coordinates[has_texture] = parts.texture_table[vertex_texture_index[has_texture]]
+    # colors
     colors = None
     if parts.colors is not None:
         colors = parts.colors[vertex_position_index]
     return mesh_data(vertex_positions, position_normals[vertex_position_index], texture_coordinates, vertex_of_corner, colors)
 
 
+# readers by file extension
 model_readers = {".obj": read_obj_file, ".ply": read_ply_file}
 
 
+# model loader
 def load_model_file(file_path):
     suffix = Path(file_path).suffix.lower()
     if suffix not in model_readers:
