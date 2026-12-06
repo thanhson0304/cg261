@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 screenshots/
 HANDOFF/
+archive_asmt2/
+submission/
+asmt2/dataset/

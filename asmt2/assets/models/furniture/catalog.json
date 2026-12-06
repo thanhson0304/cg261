@@ -1,0 +1,87 @@
+{
+  "source": "https://kenney.nl/assets/furniture-kit",
+  "license": "CC0-1.0",
+  "archive_sha256": "e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0",
+  "models": [
+    {
+      "class_name": "chair",
+      "file": "chair.obj",
+      "source_path": "Models/OBJ format/chair.obj",
+      "source_obj_sha256": "73b0cc678606b37302bfb66192a007855ce9a7826f8824e04e75f8a413a82f02",
+      "source_mtl_sha256": "eb2bffff6262d9b032d9ae1de51467559b6a03da66cd68ac5ecd34ecd004c0c5",
+      "installed_obj_sha256": "73b0cc678606b37302bfb66192a007855ce9a7826f8824e04e75f8a413a82f02"
+    },
+    {
+      "class_name": "table",
+      "file": "table.obj",
+      "source_path": "Models/OBJ format/table.obj",
+      "source_obj_sha256": "e4983d4bcfcecbb462116e1cee9762803be64293b6c9b41147d1234a11d11487",
+      "source_mtl_sha256": "eb2bffff6262d9b032d9ae1de51467559b6a03da66cd68ac5ecd34ecd004c0c5",
+      "installed_obj_sha256": "e4983d4bcfcecbb462116e1cee9762803be64293b6c9b41147d1234a11d11487"
+    },
+    {
+      "class_name": "sofa",
+      "file": "sofa.obj",
+      "source_path": "Models/OBJ format/loungeSofa.obj",
+      "source_obj_sha256": "5b5144546d67a5306dfd367fa22c7fa7b3536f58bc2b3887fa175ed74a27ad61",
+      "source_mtl_sha256": "d35120ba4fb73995c313b4aaa205858e864530f1525bf44dced062e41662e66a",
+      "installed_obj_sha256": "ae70b6b5968d01ba86cb6ce8c7ffd48413c8d8b771b56911ce51c911f6a73748"
+    },
+    {
+      "class_name": "lamp",
+      "file": "lamp.obj",
+      "source_path": "Models/OBJ format/lampRoundFloor.obj",
+      "source_obj_sha256": "65b7be5588a17293cbb4f59773e71cf860106022e0fc2c63be73bdfe38c63a86",
+      "source_mtl_sha256": "21b423cdc4acadf5e6b60e31105c2da6e2bded3c02f0ae94a62c389c91a9fb88",
+      "installed_obj_sha256": "82b67bb83fe25fbe2314c5084916ec03e6a33c394e14b5321c93e20e99d283e0"
+    },
+    {
+      "class_name": "plant",
+      "file": "plant.obj",
+      "source_path": "Models/OBJ format/pottedPlant.obj",
+      "source_obj_sha256": "839e75290814756dee97e479fa462a7477cecda06db0707a520dc0f29130fc02",
+      "source_mtl_sha256": "a0b3de40d67b0a085f9fd94d45ae357ba6196f84e48fe08a67fdc43b64319211",
+      "installed_obj_sha256": "fd70efa6366d3e1ed20c59166ef611c3083f2591e13c20a6a49cc5f830cf604c"
+    },
+    {
+      "class_name": "shelf",
+      "file": "shelf.obj",
+      "source_path": "Models/OBJ format/bookcaseOpen.obj",
+      "source_obj_sha256": "c582b0306529553018eb5a9f58eef35c7383e566a0613d32dea41612cfaded8c",
+      "source_mtl_sha256": "eb2bffff6262d9b032d9ae1de51467559b6a03da66cd68ac5ecd34ecd004c0c5",
+      "installed_obj_sha256": "ced9e1c923d777498b1b651db650b2774f3c6a1e350611a1b02057c41530321f"
+    },
+    {
+      "class_name": "stool",
+      "file": "stool.obj",
+      "source_path": "Models/OBJ format/stoolBar.obj",
+      "source_obj_sha256": "e5ea085e6011f4047cd0490ff022e474d88bc270906cc97bcc2cb8ab0566e804",
+      "source_mtl_sha256": "1153157e639a95f01be9266437a34d8aff562b07a019f3fec1e923f1c505aaf6",
+      "installed_obj_sha256": "c0791de31aef7ec4c415e686aa050a3a8f27b0f9d105d9b6b40399696185caa9"
+    },
+    {
+      "class_name": "bench",
+      "file": "bench.obj",
+      "source_path": "Models/OBJ format/bench.obj",
+      "source_obj_sha256": "49b730f0a276ee02ed5478d653f54cf9a5ec4755f1e94986939ba047780ba255",
+      "source_mtl_sha256": "eb2bffff6262d9b032d9ae1de51467559b6a03da66cd68ac5ecd34ecd004c0c5",
+      "installed_obj_sha256": "49b730f0a276ee02ed5478d653f54cf9a5ec4755f1e94986939ba047780ba255"
+    },
+    {
+      "class_name": "cabinet",
+      "file": "cabinet.obj",
+      "source_path": "Models/OBJ format/cabinetTelevision.obj",
+      "source_obj_sha256": "67be250986a17b4d2f08ccbacd11b15c913defdd46de7ef03a8ef1e60de62f61",
+      "source_mtl_sha256": "eb2bffff6262d9b032d9ae1de51467559b6a03da66cd68ac5ecd34ecd004c0c5",
+      "installed_obj_sha256": "79e48f7fb45997d269ee10d939f5d92c63f0476e781ea30699e14878e86e7689"
+    },
+    {
+      "class_name": "bed",
+      "file": "bed.obj",
+      "source_path": "Models/OBJ format/bedDouble.obj",
+      "source_obj_sha256": "965391d067fdb1604a06fc0c0a745976dc34b3d13d0bc9043328cdccc9588330",
+      "source_mtl_sha256": "c68f3b5128ae18ed9a1723a1363b1c56cbbb17ae12de246de26af761ec822fc0",
+      "installed_obj_sha256": "be750536f11cb1f0f570fee4e1cf5e3ec2b508f8544aa833af795487985e7dbd"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "textures": [
+    {
+      "name": "detail_wood",
+      "file": "detail_wood.png",
+      "kind": "detail",
+      "tile_size": 1.0
+    },
+    {
+      "name": "detail_fabric",
+      "file": "detail_fabric.png",
+      "kind": "detail",
+      "tile_size": 1.2
+    },
+    {
+      "name": "detail_metal",
+      "file": "detail_metal.png",
+      "kind": "detail",
+      "tile_size": 0.8
+    },
+    {
+      "name": "detail_speckle",
+      "file": "detail_speckle.png",
+      "kind": "detail",
+      "tile_size": 0.9
+    },
+    {
+      "name": "floor_planks",
+      "file": "floor_planks.png",
+      "kind": "floor",
+      "tile_size": 4.0
+    },
+    {
+      "name": "floor_tiles",
+      "file": "floor_tiles.png",
+      "kind": "floor",
+      "tile_size": 4.0
+    },
+    {
+      "name": "floor_concrete",
+      "file": "floor_concrete.png",
+      "kind": "floor",
+      "tile_size": 6.0
+    },
+    {
+      "name": "floor_checker",
+      "file": "floor_checker.png",
+      "kind": "floor",
+      "tile_size": 8.0
+    },
+    {
+      "name": "wall_plaster",
+      "file": "wall_plaster.png",
+      "kind": "wall",
+      "tile_size": 6.0
+    },
+    {
+      "name": "wall_brick",
+      "file": "wall_brick.png",
+      "kind": "wall",
+      "tile_size": 2.4
+    },
+    {
+      "name": "wall_panels",
+      "file": "wall_panels.png",
+      "kind": "wall",
+      "tile_size": 5.0
+    },
+    {
+      "name": "wall_stripes",
+      "file": "wall_stripes.png",
+      "kind": "wall",
+      "tile_size": 4.0
+    }
+  ]
+}

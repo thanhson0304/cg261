@@ -1,0 +1,696 @@
+\documentclass[11pt,a4paper]{article}
+\IfFileExists{t5enc.def}%
+  {\usepackage[T5,T1]{fontenc}\newcommand{\vn}[2]{{\fontencoding{T5}\selectfont #1}}}%
+  {\usepackage[T1]{fontenc}\newcommand{\vn}[2]{#2}}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\screenshot}[2]{%
+  \IfFileExists{#1}%
+    {\includegraphics[width=#2\linewidth]{#1}}%
+    {\fbox{\parbox[c][4cm][c]{\dimexpr#2\linewidth-2\fboxsep-2\fboxrule\relax}{\centering upload \detokenize{#1} to show this screenshot}}}%
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large VIETNAM NATIONAL UNIVERSITY, HO CHI MINH CITY\par}
+  {\large\bfseries HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY\par}
+  {\large FACULTY OF COMPUTER SCIENCE AND ENGINEERING\par}
+  \vspace{1.2cm}
+  \IfFileExists{hcmut_logo.png}{\includegraphics[width=4cm]{hcmut_logo.png}\par}{}
+  \vspace{1.2cm}
+  {\Large\bfseries Computer Graphics (CO3059)\par}
+  \vspace{0.3cm}
+  {\large Semester I, 2026-2027\par}
+  \vspace{1.8cm}
+  \rule{\linewidth}{0.6pt}\par
+  \vspace{0.5cm}
+  {\LARGE\bfseries Assignment 2 Report\par}
+  \vspace{0.4cm}
+  {\Large Synthetic Image Generator for Detection,\\Segmentation and Depth Estimation\par}
+  \vspace{0.5cm}
+  \rule{\linewidth}{0.6pt}\par
+  \vfill
+  {\large Group 8\par}
+  \vspace{0.4cm}
+  {\large
+  \begin{tabular}{ll}
+    \toprule
+    Student ID & Full name \\
+    \midrule
+    2252718 & \vn{Phan Thanh Sơn}{Phan Thanh Son} \\
+    2352693 & \vn{Nguyễn Song Thiên Long}{Nguyen Song Thien Long} \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{0.8cm}
+  {\large Instructors: Dr. Thanh-Sach Le and MSc Tram Tran\par}
+  \vfill
+  {\large Ho Chi Minh City, November 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+This report describes a desktop application written in Python that renders furniture scenes with OpenGL and exports the labels needed to train and test object detection, instance segmentation and monocular depth estimation (Assignment~2). For every scene the program writes an RGB image, an instance map with one binary mask per object, bounding boxes in YOLO and COCO format, a per-pixel depth map and a metadata file that holds the camera, the light and the pose of every object. The program computes every label from the same scene description and the same matrices as the image so labels and image agree. Drawing uses the OpenGL 4.1 core profile with GLSL shaders written for the project.
+
+The program runs in two ways. An interface lets a user arrange a scene by hand, change the camera, the light and the materials and look at the labels on top of the image before saving scenes one at a time. A command line option writes a whole dataset in one run without showing a window. Both use the same scene generator, which draws every random choice from a fixed seed so a dataset can be rebuilt exactly. The final dataset has 160 images with 626 annotated objects of ten furniture classes.
+
+The full source code is available at \url{https://github.com/thanhson0304/cg261}, in the folder \texttt{asmt2}.
+
+\section{Setup and Running}\label{sec:setup}
+
+\subsection{Dependencies}
+
+Python 3.12 and a graphics driver with OpenGL 3.3 or newer are required. The Python packages are pinned in \texttt{asmt2/requirements.txt} and listed in Table~\ref{tab:packages}.
+
+\begin{table}[H]
+  \centering
+  \caption{Python packages pinned in \texttt{asmt2/requirements.txt}.}
+  \label{tab:packages}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Package & Version & Purpose \\
+    \midrule
+    imgui-bundle & 1.92.900 & Window, panels and the image preview \\
+    PyOpenGL & 3.1.10 & OpenGL bindings \\
+    PyGLM & 2.8.3 & Vectors and the model, view and projection matrices \\
+    NumPy & 2.5.3 & Arrays, label extraction and numerical checks \\
+    Pillow & 12.3.0 & Reading texture images and writing PNG files \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Installation and Launch}
+
+Create a virtual environment and install the packages with these commands, run from the root of the repository or of the unpacked source package:
+\begin{verbatim}
+python3.12 -m venv venv_cg261
+source venv_cg261/bin/activate      (Windows: venv_cg261\Scripts\activate)
+pip install -r asmt2/requirements.txt
+cd asmt2
+python main.py
+\end{verbatim}
+
+No further configuration is required. The furniture models, the textures and the material styles needed at run time are stored in \texttt{asmt2/assets}. The dataset is written to \texttt{asmt2/dataset}, which the program creates at start-up if it does not exist. The program was developed and tested on macOS (Apple M1 Pro, OpenGL 4.1). The option \verb|--generate| opens a hidden window so it also needs a desktop session.
+
+\section{Architecture and Components}\label{sec:architecture}
+
+\subsection{Libraries and Project Code}
+
+Third-party code covers the user interface, the OpenGL bindings, vector and matrix arithmetic, array handling and PNG reading and writing. The project code implements everything else:
+\begin{itemize}
+  \item the OBJ, MTL and PLY readers and the conversion of polygons into flat-shaded triangle meshes;
+  \item the meshes of the floor and the wall;
+  \item the twelve textures, which a script generates and stores as PNG files;
+  \item the shaders, including the triplanar texture mapping and the shadow map;
+  \item the random scene generator with the placement of objects and the fitting of the camera;
+  \item the offscreen rendering passes and the extraction of masks, boxes, depth maps and metadata;
+  \item the writers for the YOLO and COCO formats, the manifest and the validation scripts.
+\end{itemize}
+The furniture models and their material colors come from the Kenney Furniture Kit \cite{kenney}.
+
+\subsection{Modules}
+
+The code is divided into six packages: \texttt{app} for the window, \texttt{render} for OpenGL, \texttt{shapes} for geometry and model import, \texttt{scene} for scene description and generation, \texttt{export} for labels and files, and \texttt{scripts} for command line tools. Table~\ref{tab:modules} lists the role of each file.
+
+\begin{xltabular}{\linewidth}{@{}p{5.6cm}X@{}}
+\caption{Files of the application and their roles.}\label{tab:modules}\\
+\toprule
+File & Role \\
+\midrule
+\endfirsthead
+\caption[]{Files of the application and their roles (continued).}\\
+\toprule
+File & Role \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{main.py} & Entry point and command line options. \\
+\texttt{app/application.py} & Window, frame loop, image preview, batch generation and screenshots. \\
+\texttt{app/control\_panels.py} & The panels of the interface and the handlers for adding, removing and editing objects. \\
+\texttt{app/preview\_texture.py} & Texture that shows the rendered images in the window. \\
+\texttt{app/scene\_session.py} & Holds the catalog, the renderer and the capture target, loads scenes, finds the first valid scene and saves it. \\
+\texttt{render/scene\_renderer.py} & Shadow pass, color pass and identifier pass. \\
+\texttt{render/shadow\_map.py} & Depth texture, framebuffer and light-space matrix of the shadow map. \\
+\texttt{render/scene\_camera.py} & Eye, target and field of view, with the view matrix, the projection matrix and the intrinsics. \\
+\texttt{render/scene\_object.py} & Surface materials and drawable objects. \\
+\texttt{render/gpu\_mesh.py} & Vertex array object, buffers and draw calls. \\
+\texttt{render/shader\_program.py} & Compilation and linking of shaders and upload of uniforms. \\
+\texttt{render/texture.py} & Image textures with mipmaps and anisotropic filtering. \\
+\texttt{render/screenshot.py} & Reading of the framebuffer and saving as PNG. \\
+\texttt{render/shaders/} & Flat color shader, Phong shader with shadows and triplanar textures, and the depth-only shadow shader. \\
+\texttt{shapes/mesh\_data.py} & Mesh structure, face normals and flat shading. \\
+\texttt{shapes/plane\_mesh.py} & Floor and wall rectangles. \\
+\texttt{shapes/model\_import.py} & Readers for OBJ, MTL and PLY files and the per-material meshes. \\
+\texttt{scene/random\_source.py} & The seed and the random streams derived from it. \\
+\texttt{scene/scene\_settings.py} & All parameters of the generator. \\
+\texttt{scene/scene\_state.py} & Description of a scene as plain data, and its signature. \\
+\texttt{scene/asset\_catalog.py} & Models, textures and material styles read from the assets folder. \\
+\texttt{scene/scene\_generator.py} & Random layout, camera fitting, light and stage. \\
+\texttt{scene/placement.py} & Model matrix of an object and projection of bounding boxes. \\
+\texttt{scene/scene\_builder.py} & Creation of GPU meshes and drawable objects from a scene description. \\
+\texttt{export/offscreen\_capture.py} & Offscreen framebuffer, rendering passes and read-back. \\
+\texttt{export/annotations.py} & Masks, boxes, distance map, previews and validity checks. \\
+\texttt{export/dataset\_writer.py} & Files written for each image. \\
+\texttt{export/coco\_file.py} & COCO annotation file. \\
+\texttt{export/manifest.py} & Manifest and checksums. \\
+\texttt{scripts/install\_models.py} & Copies the chosen models from the downloaded kit and records hashes. \\
+\texttt{scripts/make\_textures.py} & Generates the twelve textures. \\
+\texttt{scripts/validate\_dataset.py} & Independent check of a dataset. \\
+\texttt{scripts/audit\_dataset.py} & Statistics and a contact sheet of a dataset. \\
+\end{xltabular}
+
+\subsection{Data Flow for One Scene}
+
+A scene is identified by an index $N$. The following steps run for every saved image:
+\begin{enumerate}
+  \item \texttt{sample\_scene} turns the seed, the index $N$ and an attempt number into a scene description. The description lists the camera, the light, the floor and wall textures and every object with its class, position, rotation, scale and materials (Section~\ref{sec:generation}).
+  \item \texttt{scene\_builder} turns the description into drawable objects. The floor and the wall receive instance identifier 0, and the furniture receives the identifiers $1, \dots, n$.
+  \item The renderer draws the shadow map, the color image, the identifier image and one extra identifier image for each object (Section~\ref{sec:labels}).
+  \item The analysis step computes the masks, the boxes, the distance map and the checks that decide whether the scene is acceptable.
+  \item If a check fails, the next attempt for the same index is tried. Otherwise the writer stores the files described in Section~\ref{sec:export}.
+\end{enumerate}
+
+\subsection{Frame Cycle of the Interface}
+
+Three callbacks of the window runner are used in every frame. The first builds the panels and the preview. An edit changes the scene description and marks the scene as changed. The second runs after it and clears the window. It then either generates and saves one scene of a running series or rebuilds a changed scene, renders it offscreen again and shows it in the three preview textures. The third runs before the buffers are swapped and reads a requested screenshot from the finished frame so the panels are part of the image. With \verb|--generate|, the window is hidden and the whole batch runs in the second callback of the first frame.
+
+\subsection{Mesh Representation}
+
+Every mesh consists of an array of positions, an array of normals with one entry per vertex, and a 32-bit index buffer. There are no texture coordinates, because textures are mapped from positions in the fragment shader (Section~\ref{sec:texturing}). Each triangle receives its own three vertices and the unit normal
+\begin{equation}
+  \mathbf{n} = \frac{(\mathbf{p}_1 - \mathbf{p}_0) \times (\mathbf{p}_2 - \mathbf{p}_0)}{\left\lVert (\mathbf{p}_1 - \mathbf{p}_0) \times (\mathbf{p}_2 - \mathbf{p}_0) \right\rVert},
+  \label{eq:normal}
+\end{equation}
+which gives the faceted look of the low-poly models. A model with several materials is split into one mesh per material so each part can be drawn with its own color and texture. On the GPU, a mesh is held in one vertex array object with one buffer for the positions, one for the normals (attribute locations 0 and 1) and an index buffer, and it is drawn with \texttt{glDrawElements}.
+
+\section{Model, View and Projection Matrices}\label{sec:mvp}
+
+In the vertex shader, the clip-space position of a vertex $\mathbf{p} = (x, y, z, 1)^T$ is computed as
+\begin{equation}
+  \mathbf{p}_{\text{clip}} = P \, V \, M \, \mathbf{p},
+  \label{eq:mvp}
+\end{equation}
+where $M$ is the model matrix, $V$ the view matrix and $P$ the projection matrix. The three matrices are built with PyGLM functions.
+
+\subsection{Model Matrix}
+
+A furniture instance has a floor position $(x, z)$, a yaw angle $\theta$ and a uniform scale $s$. Its model matrix is
+\begin{equation}
+  M = T(x, 0, z) \, R_y(\theta) \, S(s) \, T(-c_x, -y_{\min}, -c_z),
+  \label{eq:model}
+\end{equation}
+where $c_x$ and $c_z$ are the center of the bounding box of the model in the horizontal plane and $y_{\min}$ is its lowest point. Read from the right, the matrix first translates a vertex so that the center of the footprint lies on the vertical axis and the base lies on $y = 0$. It then scales the vertex, rotates it about the vertical axis and translates it to its place on the floor. The factors are
+\[
+  T(\mathbf{t}) = \begin{pmatrix} 1 & 0 & 0 & t_x \\ 0 & 1 & 0 & t_y \\ 0 & 0 & 1 & t_z \\ 0 & 0 & 0 & 1 \end{pmatrix}, \qquad
+  S(s) = \begin{pmatrix} s & 0 & 0 & 0 \\ 0 & s & 0 & 0 \\ 0 & 0 & s & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}, \qquad
+  R_y(\theta) = \begin{pmatrix} \cos\theta & 0 & \sin\theta & 0 \\ 0 & 1 & 0 & 0 \\ -\sin\theta & 0 & \cos\theta & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}.
+\]
+A positive angle gives a counterclockwise rotation when viewed from the positive end of the axis. The floor and the wall are built at their final size so their model matrices are translations only: the floor is moved to $(0, 0, z_w + 30)$ so that its back edge lies on the wall, and the wall is moved to $(0, 0, z_w)$.
+
+\subsection{View Matrix}
+
+The camera is placed around a target point $\mathbf{c}$ with an azimuth angle $\alpha$ measured from the $+z$ axis, an elevation angle $\varepsilon$ and a distance $d$:
+\begin{equation}
+  \mathbf{e} = \mathbf{c} + d \, (\sin\alpha \cos\varepsilon,\; \sin\varepsilon,\; \cos\alpha \cos\varepsilon).
+\end{equation}
+From the eye $\mathbf{e}$, the target $\mathbf{c}$ and the up vector $\mathbf{u}_0 = (0, 1, 0)$, an orthonormal camera frame is constructed by the look-at function:
+\begin{equation}
+  \mathbf{z}_c = \frac{\mathbf{e} - \mathbf{c}}{\lVert \mathbf{e} - \mathbf{c} \rVert}, \qquad
+  \mathbf{x}_c = \frac{\mathbf{u}_0 \times \mathbf{z}_c}{\lVert \mathbf{u}_0 \times \mathbf{z}_c \rVert}, \qquad
+  \mathbf{y}_c = \mathbf{z}_c \times \mathbf{x}_c.
+\end{equation}
+The view matrix is the inverse of the camera placement. The eye is first moved to the origin, and the frame is then rotated so that $\mathbf{x}_c$, $\mathbf{y}_c$ and $\mathbf{z}_c$ are mapped to the $x$, $y$ and $z$ axes:
+\begin{equation}
+  V = \begin{pmatrix}
+    x_{c,x} & x_{c,y} & x_{c,z} & -\mathbf{x}_c \cdot \mathbf{e} \\
+    y_{c,x} & y_{c,y} & y_{c,z} & -\mathbf{y}_c \cdot \mathbf{e} \\
+    z_{c,x} & z_{c,y} & z_{c,z} & -\mathbf{z}_c \cdot \mathbf{e} \\
+    0 & 0 & 0 & 1
+  \end{pmatrix}.
+  \label{eq:view}
+\end{equation}
+As a result, the camera looks along the negative $z$ axis of camera space. The elevation is limited to $30^\circ$ in the generator so the viewing direction never becomes parallel to the up vector.
+
+\subsection{Projection Matrix}
+
+The vertical field of view $\theta_v$ is drawn between $36^\circ$ and $44^\circ$ for generated scenes and can be set between $20^\circ$ and $80^\circ$ in the interface. The aspect ratio is $a = W/H = 640/480$. With $g = 1/\tan(\theta_v/2)$, the near distance $n = 0.5$ and the far distance $f = 120$, the perspective matrix is
+\begin{equation}
+  P = \begin{pmatrix}
+    g / a & 0 & 0 & 0 \\
+    0 & g & 0 & 0 \\
+    0 & 0 & -\dfrac{f + n}{f - n} & -\dfrac{2 f n}{f - n} \\
+    0 & 0 & -1 & 0
+  \end{pmatrix}.
+  \label{eq:perspective}
+\end{equation}
+The last row sets $w_{\text{clip}} = -z_e$, where $z_e < 0$ is the depth of the point in camera space so the perspective divide is carried out by the division by $w_{\text{clip}}$ after clipping. The third row has the form $A z_e + B$ and is chosen so that $z_e = -n$ is mapped to the depth $-1$ and $z_e = -f$ to the depth $+1$ after the divide. Solving $(-A n + B)/n = -1$ and $(-A f + B)/f = 1$ gives $A = -(f + n)/(f - n)$ and $B = -2fn/(f - n)$.
+
+OpenGL maps normalized device coordinates to pixels with the viewport transform. Because image files count rows from the top, the rows are numbered from the top in the exported data:
+\begin{equation}
+  x_{\text{pix}} = \left(\tfrac{1}{2} x_{\text{ndc}} + \tfrac{1}{2}\right) W, \qquad y_{\text{pix}} = \left(\tfrac{1}{2} - \tfrac{1}{2} y_{\text{ndc}}\right) H.
+  \label{eq:viewport}
+\end{equation}
+The framebuffer returned by OpenGL starts at the bottom row so every array that is read back is flipped once. The same camera is described in the metadata by the pinhole intrinsics
+\begin{equation}
+  f_x = f_y = \frac{H}{2 \tan(\theta_v / 2)}, \qquad c_x = \frac{W}{2}, \qquad c_y = \frac{H}{2}.
+\end{equation}
+
+\subsection{Normal Matrix}
+
+Let $M_3$ denote the upper-left $3 \times 3$ block of $M$. A tangent vector $\mathbf{a}$ is transformed as $\mathbf{a}' = M_3 \mathbf{a}$. If the normal is transformed as $\mathbf{n}' = (M_3^{-1})^T \mathbf{n}$, then
+\begin{equation}
+  \mathbf{n}'^T \mathbf{a}' = \mathbf{n}^T M_3^{-1} M_3 \, \mathbf{a} = \mathbf{n}^T \mathbf{a} = 0,
+\end{equation}
+so perpendicularity is preserved. The normal matrix $N = (M_3^{-1})^T$ is computed for every drawn object and passed to the shader, where $N\mathbf{n}$ is normalized.
+
+\subsection{Light-Space Matrix}
+
+The shadow map is rendered from the position of the light $\mathbf{l}$ toward the target of the camera. The matrix $L = P_L V_L$ combines a look-at matrix $V_L$ of the form of Equation~\eqref{eq:view} with a perspective matrix $P_L$ of the form of Equation~\eqref{eq:perspective}, which has a vertical field of view of $80^\circ$, aspect ratio 1, near distance 1 and far distance 80. A fragment at the world position $\mathbf{q}$ is looked up in the shadow map at the texture position $\left(\tfrac{1}{2} x_{\text{ndc}} + \tfrac{1}{2},\; \tfrac{1}{2} y_{\text{ndc}} + \tfrac{1}{2}\right)$ of $L\mathbf{q}$ after the perspective divide.
+
+\section{Scene Content}\label{sec:content}
+
+\subsection{Furniture Models}
+
+The ten classes use the models of the Kenney Furniture Kit \cite{kenney} listed in Table~\ref{tab:models}. An installer script copies the OBJ and MTL files from the downloaded archive, names each file after its class, rewrites the single \texttt{mtllib} line of the OBJ file so that it points to the renamed MTL file, and records the SHA-256 hashes of the archive and of every model file in \texttt{catalog.json}.
+
+\begin{table}[H]
+  \centering
+  \caption{Classes, source models and triangle counts.}
+  \label{tab:models}
+  \begin{tabular}{@{}llr@{\qquad}llr@{}}
+    \toprule
+    Class & Kit model & Triangles & Class & Kit model & Triangles \\
+    \midrule
+    chair & chair & 340 & shelf & bookcaseOpen & 640 \\
+    table & table & 240 & stool & stoolBar & 352 \\
+    sofa & loungeSofa & 256 & bench & bench & 340 \\
+    lamp & lampRoundFloor & 152 & cabinet & cabinetTelevision & 308 \\
+    plant & pottedPlant & 104 & bed & bedDouble & 364 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The OBJ reader accepts the index forms \texttt{v}, \texttt{v/vt}, \texttt{v//vn} and \texttt{v/vt/vn}, negative indices, comments, continued lines and polygons with any number of corners. A polygon with corners $c_0, \dots, c_{m-1}$ is split into the fan $(c_0, c_i, c_{i+1})$ for $i = 1, \dots, m-2$. The material named by each \texttt{usemtl} line is remembered per face and the diffuse color \texttt{Kd} of each material is read from the MTL file. PLY files are read in text form and in binary form with either byte order. The furniture scenes use only OBJ files although the same loader function accepts both formats.
+
+Models keep their relative sizes. All lengths of a model are multiplied by the same scale $s$ (Section~\ref{sec:layout}) so a plant stays smaller than a bookcase and a bed stays larger than a stool.
+
+\subsection{Materials and Textures}\label{sec:texturing}
+
+Twelve tileable textures are generated by \texttt{scripts/make\_textures.py} from a seeded NumPy generator and stored as PNG files: four floors, four walls (each $512 \times 512$ pixels) and four detail textures for furniture (each $256 \times 256$ pixels). Figure~\ref{fig:textures} shows them. All textures start from periodic value noise. Random values on a lattice that repeats at the borders are interpolated with the weight $3t^2 - 2t^3$ and several octaves with doubled frequency and halved amplitude are added. Every octave repeats at the borders so the texture tiles without a visible seam. The floors are wooden planks with staggered joints, square tiles with grout, concrete and a checkerboard. The walls are plaster, brick in running bond, vertical wooden panels and stripes. The detail textures are wood grain, a woven fabric, brushed metal and a speckle pattern used for leaves. Each holds gray values between 0.55 and 1.0 and darkens a color without changing its hue.
+
+\begin{figure}[H]
+  \centering
+  \screenshot{screenshots/textures.png}{0.8}
+  \caption{The twelve generated textures: floors (top row), walls (middle row) and detail textures for furniture (bottom row).}
+  \label{fig:textures}
+\end{figure}
+
+Each material name used by the ten models has a style in \texttt{assets/material\_styles.json}. A style lists the base colors, the usable detail textures, a specular scale and an emission strength (Table~\ref{tab:styles}). The first color of every list is the color from the MTL file. For every instance, each material receives one color from its list multiplied by a brightness factor between 0.92 and 1.08 and one texture from its list. The same model therefore appears in many finishes.
+
+\begin{table}[H]
+  \centering
+  \caption{Material styles.}
+  \label{tab:styles}
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Material & Detail texture & Colors & Specular scale & Emission \\
+    \midrule
+    wood, woodDark & wood grain & 6 and 4 & 0.25 & 0 \\
+    carpet, carpetWhite & fabric & 7 and 4 & 0.05 & 0 \\
+    metal & brushed metal & 5 & 1.0 & 0 \\
+    lamp & none & 4 & 0.3 & 0.5 \\
+    plant & speckle & 4 & 0.15 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Textures are applied by triplanar mapping, which needs no texture coordinates. In the fragment shader, let $\mathbf{p}_o$ and $\mathbf{n}_o$ be the object-space position and unit normal of the fragment, and let $k$ be the texture scale of the object. The three weights
+\begin{equation}
+  w_a = \frac{|n_{o,a}|^4}{|n_{o,x}|^4 + |n_{o,y}|^4 + |n_{o,z}|^4}, \qquad a \in \{x, y, z\},
+\end{equation}
+blend three lookups of the texture $\mathrm{tex}$, one for each coordinate plane:
+\begin{equation}
+  \mathbf{T} = w_x \, \mathrm{tex}(k p_{o,y},\, k p_{o,z}) + w_y \, \mathrm{tex}(k p_{o,x},\, k p_{o,z}) + w_z \, \mathrm{tex}(k p_{o,x},\, k p_{o,y}).
+\end{equation}
+The surface color is $\mathbf{C} = \mathbf{C}_{\text{base}} \odot \mathbf{T}$, where $\odot$ is the componentwise product. For furniture, $k = s/\ell$, where $s$ is the instance scale and $\ell$ is the size in world units that one repeat of the texture covers so the grain has the same size on every object. For the floor and the wall, $s = 1$ and $\ell$ is the tile size of the texture, between 2.4 and 8 units. Object-space positions are used so a texture turns and scales together with its object. A material without a texture uses the base color alone.
+
+\subsection{Stage}
+
+The stage has two surfaces built by project code. The floor is a $60 \times 60$ rectangle in the plane $y = 0$. The wall is a $60 \times 16$ rectangle in the plane $z = z_w$ that faces the camera, and the back edge of the floor lies on it. Each surface receives one of the four textures of its kind and a tint with a brightness between 0.88 and 1.08 and a deviation of at most 3\% per channel.
+
+\subsection{Lighting and Shadows}
+
+The light is a point light with a position, a color and the strengths $k_a$ (ambient), $k_d$ (diffuse) and $k_s$ (specular) and a shininess $\sigma$. With the base color $\mathbf{C}$ after texturing, the light color $\mathbf{L}$, the unit normal $\mathbf{n}$, the unit vector $\mathbf{l}$ toward the light, the unit vector $\mathbf{v}$ toward the camera, the reflected direction $\mathbf{r} = 2(\mathbf{n} \cdot \mathbf{l})\,\mathbf{n} - \mathbf{l}$, the specular scale $m_s$ and the emission strength $e$ of the material, and the shadow amount $S \in [0, 1]$, the color is
+\begin{equation}
+  \mathbf{I} = k_a\,\mathbf{C} + e\,\mathbf{C} + (1 - S) \Big[ k_d \max(\mathbf{n} \cdot \mathbf{l}, 0)\,\mathbf{C} \odot \mathbf{L} + k_s\, m_s \max(\mathbf{v} \cdot \mathbf{r}, 0)^{\sigma}\,\mathbf{L} \Big],
+\end{equation}
+clamped to 1, where the specular term is applied only where $\mathbf{n} \cdot \mathbf{l} > 0$. Face culling is disabled and both sides of each surface are lit; the normal is flipped on back faces.
+
+The shadow amount comes from a shadow map. All furniture is drawn from the light into a $2048 \times 2048$ depth texture with 24 bits per pixel, using a polygon offset to reduce self-shadowing. In the color pass, the position of a fragment in light clip space gives a lookup position in the map and a distance $w_l$ from the light along its axis. The stored depth $d_s \in [0, 1]$ is converted back to a distance with
+\begin{equation}
+  z_{\text{lin}} = \frac{2 f_L n_L}{f_L + n_L - (2 d_s - 1)(f_L - n_L)},
+\end{equation}
+where $n_L = 1$ and $f_L = 80$ are the clipping distances of the light. A tap lies in shadow when $w_l - b > z_{\text{lin}}$. The bias $b = b_0\,(1 + 3(1 - \max(\mathbf{n} \cdot \mathbf{l}, 0)))$ grows on surfaces that face away from the light, with $b_0 = 0.04$ world units. The amount $S$ is the share of shadowed taps in a $5 \times 5$ grid with a spacing of 1.2 texels, which softens the edges of the shadows. A fragment outside the frustum of the light is not in shadow.
+
+\section{Scene Generation}\label{sec:generation}
+
+\subsection{Reproducible Random Streams}
+
+The seed 42 is defined once in \texttt{scene/random\_source.py}. Every random stream is derived from it by hashing a name. The first eight bytes of the SHA-256 hash of the text \texttt{42:scene:}$N$\texttt{:}$a$ with the scene index $N$ and the attempt number $a$ seed a Python \texttt{random.Random} for that scene. The generator of each texture is seeded the same way from the name of the texture. A scene therefore depends only on the seed, its index, its attempt number, the settings and the assets.
+
+\subsection{Layout}\label{sec:layout}
+
+The number of objects is drawn from $\{3, 4, 5\}$ and that many classes are drawn without replacement. The classes are placed in order of decreasing horizontal extent. For each class, up to 60 candidates are tried. A candidate has the scale $s = 3.4 \cdot U(0.85, 1.15)$, a position drawn uniformly from $|x| \le 3.8$ and $|z| \le 2.6$ and a yaw angle drawn uniformly from $[-180^\circ, 180^\circ]$. It is accepted when the circle of radius $0.45\,\sqrt{e_x^2 + e_z^2}\,s$ around its position is at least 0.3 units away from every circle already placed. Here $e_x$ and $e_z$ are the horizontal extents of the model. If a class cannot be placed, the layout is discarded. Up to 40 layouts are tried; the first 26 use the drawn object count and the later ones use three objects.
+
+\subsection{Camera Fitting}
+
+For an accepted layout, the azimuth $\alpha$ is drawn from $[-20^\circ, 20^\circ]$, the elevation $\varepsilon$ from $[16^\circ, 30^\circ]$ and the field of view from $[36^\circ, 44^\circ]$. The target is the middle of the horizontal bounding rectangle of all objects, at 0.4 times the height of the highest corner with a random offset of at most 0.25 units in $x$ and $z$ and 0.15 units in $y$. The distance $d$ is then chosen as the smallest value for which the eight corners of every object's bounding box project inside the image with a margin of 16 pixels. It is found by bisection on $[3, 90]$ with 40 steps, using the projection of Equations~\eqref{eq:mvp} and~\eqref{eq:viewport}. The final distance is $d$ multiplied by a looseness factor drawn from $[1.05, 1.35]$, which adds space around the group and varies the framing.
+
+The layout is then rejected if two projected boxes overlap too much. The overlap fraction of two boxes is the area of their intersection divided by the area of the smaller box, and the limit is 0.5.
+
+\subsection{Light and Stage}
+
+The light is placed at
+\begin{equation}
+  \mathbf{l} = \mathbf{c} + r \, (\sin\alpha_l \cos\varepsilon_l,\; \sin\varepsilon_l,\; \cos\alpha_l \cos\varepsilon_l)
+\end{equation}
+with $\alpha_l \in [-60^\circ, 60^\circ]$, $\varepsilon_l \in [50^\circ, 72^\circ]$ and $r \in [9, 12]$ and its color is $1 - U(0, 0.08)$ in each channel. The strengths are drawn as $k_a \in [0.30, 0.42]$, $k_d \in [0.60, 0.85]$, $k_s \in [0.10, 0.30]$ and $\sigma \in [16, 64]$. The wall is placed 1.5 to 4 units behind the farthest edge of the object footprints and the floor texture, the wall texture and both tints are drawn as described in the stage section. Table~\ref{tab:settings} lists the main parameters. All of them are fields of \texttt{scene\_settings} and are written to the manifest of a dataset.
+
+\begin{table}[H]
+  \centering
+  \caption{Main parameters of the generator.}
+  \label{tab:settings}
+  \begin{tabular}{@{}ll@{\qquad}ll@{}}
+    \toprule
+    Parameter & Value & Parameter & Value \\
+    \midrule
+    Objects per scene & 3 to 5 & Camera azimuth & $\pm 20^\circ$ \\
+    World scale $s$ & $3.4 \cdot U(0.85, 1.15)$ & Camera elevation & $16^\circ$ to $30^\circ$ \\
+    Region $|x|$, $|z|$ & 3.8, 2.6 & Field of view & $36^\circ$ to $44^\circ$ \\
+    Footprint gap & 0.3 & Image margin & 16 pixels \\
+    Placement attempts & 60 & Maximum box overlap & 0.5 \\
+    Layout attempts & 40 & Wall distance & 1.5 to 4 \\
+    Light azimuth & $\pm 60^\circ$ & Light elevation & $50^\circ$ to $72^\circ$ \\
+    Light distance & 9 to 12 & Shininess & 16 to 64 \\
+    Minimum visible pixels & 600 & Minimum visibility ratio & 0.6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Acceptance and Duplicates}
+
+A generated scene is rendered and analyzed before it is accepted. Every object must have at least 600 visible pixels and a visibility ratio of at least 0.6 (Section~\ref{sec:visibility}). Its silhouette must not touch the border of the image, the identifier map may contain no value that belongs to no object and every pixel of an object must have a positive depth. If a check fails, the next attempt number is used for the same scene index, up to 20 attempts, and then the next index. The writer also stores a signature for every saved scene (the SHA-256 hash of the scene description without its index and attempt) and neither saves nor generates a scene whose signature is already present.
+
+\section{Rendering Passes and Labels}\label{sec:labels}
+
+\subsection{Offscreen Rendering}
+
+Images are rendered into an offscreen framebuffer with an RGBA8 color texture and a 24-bit depth renderbuffer at a fixed resolution of $640 \times 480$ pixels whatever the size of the window. Multisampling, dithering, sRGB conversion and the scissor test are disabled during capture and enabled again afterwards. The passes run in this order: the shadow pass, the color pass, the identifier pass and one further identifier pass for each object. The color buffer of the color pass is read with \texttt{glReadPixels} and flipped to the top-left origin to give the RGB image. The color pass uses no antialiasing so object edges in the image coincide with the edges of the masks.
+
+\subsection{Instance Identifiers and Masks}
+
+In the identifier pass, every object is drawn with the flat shader in a color that encodes its identifier $i$:
+\begin{equation}
+  \mathbf{c}_i = \tfrac{1}{255}\left( i \bmod 256,\; \lfloor i / 256 \rfloor \bmod 256,\; \lfloor i / 65536 \rfloor \right).
+\end{equation}
+The floor and the wall use $i = 0$, which is also the clear color. Depth testing stays enabled so only visible surfaces are recorded. The decoded identifier is $I(x, y) = R + 256\,G + 65536\,B$ for the byte values $R$, $G$ and $B$ of a pixel, and the binary mask of the instance $k$ is
+\begin{equation}
+  M_k(x, y) =
+  \begin{cases}
+    1, & I(x, y) = k,\\
+    0, & I(x, y) \neq k.
+  \end{cases}
+\end{equation}
+The identifier map is stored as a 16-bit PNG, and each mask as an 8-bit PNG with the value 255 inside the object. A third file shows the identifier map in colors: the color of instance $i$ has the hue $(0.618034\,i) \bmod 1$, the saturation 0.65 and the value 0.95, and the background is dark gray.
+
+\subsection{Visibility and Occlusion}\label{sec:visibility}
+
+For each object, one further identifier pass draws only that object. The pixels it covers form its silhouette $S_k$, which includes the parts that other objects hide in the full scene. The visibility ratio is
+\begin{equation}
+  r_k = \frac{|M_k|}{|S_k|},
+\end{equation}
+which is 1 for an object that nothing covers. An object is marked as truncated if its silhouette touches the border of the image. Both values and the pixel counts are stored in the metadata.
+
+\subsection{Boxes, YOLO and COCO}
+
+The box of an instance is taken from its mask. With $x_{\min}$ and $y_{\min}$ the smallest and $x_{\max}$ and $y_{\max}$ one more than the largest pixel coordinates where $M_k = 1$, the YOLO line of an object of class $c$ is
+\begin{equation}
+  \left( c,\; \frac{x_{\min} + x_{\max}}{2W},\; \frac{y_{\min} + y_{\max}}{2H},\; \frac{x_{\max} - x_{\min}}{W},\; \frac{y_{\max} - y_{\min}}{H} \right),
+\end{equation}
+written with six decimals, one line per visible object and one file per image. The boxes come from the visible pixels so a partly hidden object receives a box around its visible part only.
+
+The COCO file is written from the same data. It holds one image record per image and one annotation per object with the category $c + 1$, the box $[x_{\min}, y_{\min}, x_{\max} - x_{\min}, y_{\max} - y_{\min}]$ in pixels, the area $|M_k|$, \texttt{iscrowd} equal to 0 and the mask as a run-length encoding. The runs alternate between 0 and 1, start with a run of zeros and follow the pixels column by column. The file is written when saving finishes: after a single scene saved in the interface, after the last scene of a series started in the interface and at the end of a batch.
+
+\subsection{Depth Maps}
+
+The depth buffer is read in the identifier pass so the measured surfaces are those that the instance map shows. A stored value $d \in [0, 1]$ and the pixel $(x, y)$ give the clip-space vector
+\begin{equation}
+  \mathbf{c} = \left( \frac{2(x + \frac{1}{2})}{W} - 1,\; 1 - \frac{2(y + \frac{1}{2})}{H},\; 2d - 1,\; 1 \right)^T.
+\end{equation}
+Multiplying by the inverse projection matrix and dividing by the last component gives the position in camera space, $\mathbf{p} = (q_x, q_y, q_z)/q_w$ with $\mathbf{q} = P^{-1}\mathbf{c}$, and the stored distance is
+\begin{equation}
+  D(x, y) = \lVert \mathbf{p}(x, y) \rVert_2.
+\end{equation}
+This is the distance from the camera center to the surface along the viewing ray in scene units and not the distance along the optical axis. The floor and the wall cover the whole image, so every pixel has a valid distance. The map is stored as a 32-bit floating-point array at the resolution of the image.
+
+With the stored intrinsics and view matrix, a distance map can be turned into a point cloud. The camera-space point of a pixel is
+\begin{equation}
+  \mathbf{p}_{\text{cam}}(x, y) = D(x, y) \, \frac{\mathbf{r}}{\lVert \mathbf{r} \rVert}, \qquad
+  \mathbf{r} = \left( \frac{x + \frac{1}{2} - c_x}{f_x},\; -\frac{y + \frac{1}{2} - c_y}{f_y},\; -1 \right)^T,
+\end{equation}
+and the world point is $V^{-1}\mathbf{p}_{\text{cam}}$ in homogeneous coordinates. The validation script uses this relation (Section~\ref{sec:validation}).
+
+For viewing, a grayscale preview is written as well. Let $D_2$ and $D_{98}$ be the 2nd and 98th percentiles of the distances of an image. The preview value is $255 - 215\,\operatorname{clip}\!\big((D - D_2)/(D_{98} - D_2),\, 0,\, 1\big)$ so near surfaces are bright and far surfaces are dark.
+
+\section{Dataset Export}\label{sec:export}
+
+\subsection{Output Structure}
+
+All data is written to the dataset folder, \texttt{asmt2/dataset} by default. Each image has a six-digit number, which is the same in every folder so the files of one sample can be found by name. Table~\ref{tab:outputs} lists the files.
+
+\begin{table}[H]
+  \centering
+  \caption{Files of a generated dataset.}
+  \label{tab:outputs}
+  \begin{tabularx}{\linewidth}{@{}p{4.4cm}X@{}}
+    \toprule
+    Folder or file & Contents \\
+    \midrule
+    \texttt{images/} & RGB images, \texttt{000001.png}. \\
+    \texttt{depth/} & Distance maps as 32-bit float arrays, \texttt{000001.npy}. \\
+    \texttt{depth\_preview/} & Grayscale views of the distance maps. \\
+    \texttt{instance\_ids/} & 16-bit identifier maps. \\
+    \texttt{instance\_masks/} & One binary mask per object, \texttt{000001\_002.png}. \\
+    \texttt{segmentation\_preview/} & Identifier maps in colors. \\
+    \texttt{labels/} & YOLO files, one per image. \\
+    \texttt{metadata/} & One JSON file per image. \\
+    \texttt{annotations\_coco.json} & COCO annotations of all images. \\
+    \texttt{classes.txt}, \texttt{data.yaml} & Class names, and a YOLO dataset file that points to \texttt{images/}. \\
+    \texttt{manifest.json} & Seed, command, settings, environment and input hashes. \\
+    \texttt{checksums.sha256} & SHA-256 hash of every file of the dataset. \\
+    \texttt{audit\_report.json}, \texttt{contact\_sheet.png} & Statistics and an overview, written by the audit script. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Metadata}
+
+The JSON file of an image contains the resolution, the seed, the scene index, the attempt number and the scene signature and a description of the depth map (type, unit, data type, invalid value, minimum and maximum). It stores the camera with its position, target, up vector, field of view, near and far distances, view matrix, projection matrix and intrinsics, the light with all its parameters and the stage with its textures, tints and wall position. For each object it stores the identifier, the class, the model file, the position, yaw and scale, the model matrix, the color and texture of every material, the box, the visible and silhouette pixel counts, the visibility ratio, the truncation flag and the path of the mask. Matrices are stored as four rows of four numbers for column vectors so that Equation~\eqref{eq:mvp} holds with ordinary matrix products. Floating-point values are written with full precision.
+
+\subsection{Manifest and Checksums}
+
+The manifest records the seed, the command that was run, all generator settings, the number of images and instances, the class names and the environment. The environment covers the operating system, the processor, the Python version, the versions of the five packages and the vendor, renderer and version strings of OpenGL. It also lists the SHA-256 hash of every asset file, shader and source file and a single digest of the source files. The checksum file holds the hash of every file of the dataset in the format of the \texttt{shasum} tool so \texttt{shasum -a 256 -c checksums.sha256} verifies a dataset.
+
+\section{User Guide}\label{sec:guide}
+
+\subsection{Interface}
+
+The window has a control column on the left and a preview on the right (Figure~\ref{fig:interface}). The preview shows the image that would be saved, rendered at $640 \times 480$ pixels and scaled to the window, with a tab for the RGB image, the segmentation and the depth view. The \emph{boxes} option draws the box and the class of every object on top of the preview. When the program starts, it shows the scene with the next free number. The panels are listed in Table~\ref{tab:panels}. The panels \emph{camera}, \emph{light} and \emph{stage} are collapsed at start.
+
+\begin{table}[H]
+  \centering
+  \caption{Panels of the interface.}
+  \label{tab:panels}
+  \begin{tabularx}{\linewidth}{@{}p{2.2cm}X@{}}
+    \toprule
+    Panel & Controls \\
+    \midrule
+    scene & The current scene number and attempt. \emph{randomize} loads the next scene that is not yet saved, \emph{reload} loads the current index again and discards manual changes, and a scene number typed into \emph{scene index} is loaded with Enter. The sliders set the minimum and maximum number of objects and the maximum box overlap for scenes generated from then on. The line below shows \emph{labels ok} in green, or the problems of the scene in red. \\
+    dataset & Number of saved images and instances and the dataset folder. \emph{save current} writes the scene as shown, including manual changes; it is refused when the scene has problems or is already saved. \emph{screenshot} saves the whole window. \emph{count} and \emph{generate} save that many scenes in a row, starting from the scene shown, one scene per frame. \\
+    objects & The objects of the scene. For the selected object: class, position $x$ and $z$, yaw, scale, and the color and texture of each material. \emph{add object} adds an object at the origin, and \emph{remove selected} removes the selected one. \\
+    camera & Eye position, target and field of view. \\
+    light & Position, color, ambient, diffuse and specular strengths, shininess, and the shadow switch. \\
+    stage & Floor texture, wall texture, their tints, the wall position and the background color. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Every change in a panel redraws the preview and repeats the label checks. A user therefore sees at once when a manual arrangement hides an object too much or moves it outside the image. Saved manual scenes carry the same files and metadata as generated ones.
+
+\subsection{Command Line}
+
+\begin{verbatim}
+python main.py                           opens the interface
+python main.py --generate 160            writes 160 scenes, then exits
+python main.py --output some/folder      uses another dataset folder
+python main.py --screenshot window.png --view depth
+\end{verbatim}
+
+With \verb|--generate|, the scenes receive the indices that follow the images already in the folder. A run therefore extends an existing dataset and never repeats a scene. To rebuild the dataset of this report, the folder \texttt{asmt2/dataset} is deleted and \verb|python main.py --generate 160| is run. The option \verb|--screenshot| saves one screenshot of the window to the given path and exits; \verb|--view| selects the preview tab that it shows. The screenshot button of the interface writes to \texttt{asmt2/screenshots}.
+
+\subsection{Scripts}
+
+\begin{verbatim}
+python scripts/validate_dataset.py [folder]
+python scripts/audit_dataset.py [folder]
+python scripts/make_textures.py
+python scripts/install_models.py path/to/kenney_furniture-kit.zip
+\end{verbatim}
+
+The first script checks a dataset (Section~\ref{sec:validation}) and exits with an error code if it finds a problem. The second writes \texttt{audit\_report.json} with statistics and \texttt{contact\_sheet.png}, which shows twelve evenly spaced images with their boxes. The third regenerates the textures, and the fourth installs the models from the downloaded kit; both are needed only to rebuild the assets, which are included in the source package.
+
+\section{Results and Validation}\label{sec:results}
+
+\subsection{Generated Dataset}
+
+The final dataset has 160 RGB images of $640 \times 480$ pixels and 626 annotated objects of ten classes. The counts per class are given in Table~\ref{tab:categories}. The classes are close to balanced, with sofas the least and cabinets the most frequent. A scene has three objects in 67 images, four in 40 images and five in 53 images. The files take 245 MB, most of them in the depth arrays, which need 1.2 MB per image.
+
+\begin{table}[H]
+  \centering
+  \caption{Annotated instances by class.}
+  \label{tab:categories}
+  \begin{tabular}{@{}lrlr@{}}
+    \toprule
+    Class & Instances & Class & Instances \\
+    \midrule
+    Bed & 57 & Bench & 61 \\
+    Cabinet & 72 & Chair & 70 \\
+    Lamp & 60 & Plant & 70 \\
+    Shelf & 55 & Sofa & 47 \\
+    Stool & 66 & Table & 68 \\
+    \midrule
+    \multicolumn{3}{r}{Total} & 626 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Objects are often partly hidden. In 153 of the 626 instances the visibility ratio is below 1, in 52 it is below 0.9 and in 23 it is below 0.8, and the lowest value is 0.605. 104 of the 160 images contain at least one partly hidden object. The visible part of an object has a median of 5280 pixels, between 694 and 43683 pixels, and the median box covers 3.0\% of the image, between 0.4\% and 19.8\%. No object touches the border of the image. Of the 160 scenes, 155 were accepted at the first attempt and 5 needed a second one.
+
+All 160 camera positions and all 160 light positions are different. The field of view lies between $36.1^\circ$ and $44.0^\circ$. In each image the nearest surface is between 5.3 and 12.7 units from the camera and the farthest between 12.6 and 29.6 units.
+
+\subsection{Validation}\label{sec:validation}
+
+\texttt{scripts/validate\_dataset.py} checks a dataset from its files, without the renderer. It verifies that:
+\begin{itemize}
+  \item every file of every sample exists, the image is an 8-bit array of $480 \times 640 \times 3$ values, the identifier map has 16 bits, and the distance map has 32 bits, is finite and is positive on every object pixel;
+  \item the identifiers in the identifier map are exactly the identifiers in the metadata;
+  \item each mask file equals the corresponding region of the identifier map, and the stored box, the YOLO line and the pixel count agree with that mask;
+  \item the COCO file has the same categories, images and annotations, and the decoded run-length mask, the area and the box of each annotation agree with the identifier map;
+  \item no two images are identical and no two scene signatures are equal, and every file matches \texttt{checksums.sha256} and is listed there;
+  \item the distance map agrees with the scene geometry.
+\end{itemize}
+
+The last check uses only the stored camera. The script turns each pixel into a world point with the relation of Section~\ref{sec:labels}. A pixel of the background must lie within 0.03 units of the floor plane $y = 0$ or of the wall plane $z = z_w$. A pixel of an object is moved back into model space with the inverse of the stored model matrix, and it must lie inside the bounding box of that model, again with a tolerance of 0.03 units divided by the scale. In each image, at least 99.9\% of the background pixels and at least 99.9\% of the pixels of each object must pass.
+
+For the final dataset, the script reports no problems: no image falls below the limit in either test, and the lowest share of background pixels that pass is 1.00000 to five decimals. The script was also run on five damaged copies of a 24-image dataset: a shifted region of a depth map, a changed YOLO line, a changed mask file, a shifted COCO box and a deleted depth file. The script reported all five.
+
+For reproducibility, two runs of \verb|python main.py --generate 160| on the same machine gave identical checksum lists, which means identical bytes in every file. The images depend on the graphics driver so identical files on other hardware are not guaranteed.
+
+\section{Screenshots}\label{sec:screenshots}
+
+\begin{figure}[H]
+  \centering
+  \screenshot{screenshots/interface_rgb.png}{0.9}
+  \caption{Interface with a new scene, the object list and the RGB preview with boxes.}
+  \label{fig:interface}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \screenshot{screenshots/interface_segmentation.png}{1.0}
+    \caption{Segmentation tab of the preview.}
+    \label{fig:segmentationtab}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \screenshot{screenshots/interface_depth.png}{1.0}
+    \caption{Depth tab of the preview.}
+    \label{fig:depthtab}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.32\linewidth}
+    \centering
+    \screenshot{screenshots/sample_000001_rgb.png}{1.0}
+
+    {\small RGB image}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\linewidth}
+    \centering
+    \screenshot{screenshots/sample_000001_segmentation.png}{1.0}
+
+    {\small Instance map}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\linewidth}
+    \centering
+    \screenshot{screenshots/sample_000001_depth.png}{1.0}
+
+    {\small Distance preview}
+  \end{minipage}
+  \caption{Image 000001 of the dataset with its instance map and depth preview. The plant is partly hidden; its visibility ratio is 0.65.}
+  \label{fig:outputs}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \screenshot{screenshots/contact_sheet.png}{0.95}
+  \caption{Twelve evenly spaced images of the dataset with their detection boxes.}
+  \label{fig:contact}
+\end{figure}
+
+\section{Development Notes}\label{sec:notes}
+
+\subsection{Process}
+
+The first version rendered the same Kenney furniture with one flat color per object. It rescaled every model to one size when loading. A plant therefore became as large as a desk, and the floor shrank to a small patch the same way. Shadows were gray discs under the objects. Scenes had three or four objects and the placement test rejected any overlap between boxes so nothing ever hid anything else. Outside the floor patch the depth was zero. The metadata kept the camera position but not its orientation.
+
+A review of that dataset of 162 images found 21 exact duplicates. The generator was seeded again at every launch and saved one scene at start-up. Each launch therefore repeated the same first scenes. The validation script of that version never checked for duplicates. The lamp class was also a wall lamp, which looked like a flat yellow shape lying on the floor.
+
+The generator was rebuilt after that. A scene now depends only on the seed, its index and an attempt number. Nothing is saved at start-up and a signature rejects duplicates. Models keep their proportions. The lamp is a floor lamp, and the floor and wall are textured geometry. Shadows come from a shadow map. Boxes may overlap and the visibility of each object is measured on the rendered images. The metadata holds the full camera. The interface can edit scenes, and the validation script compares the depth maps with the geometry. The files of the first version are archived outside the submission.
+
+A scripted run of the interface, which adds, removes and edits objects, randomizes, saves and generates, found one crash: removing an object left the preview drawing a box for it. The preview now reads the class names from the same frame as the labels.
+
+\subsection{Limitations}
+
+The images are clearly synthetic. The textures are procedural patterns, the light is a single point light and there are no reflections, indirect light, antialiasing or camera noise. The scenes hold furniture of one asset pack on a flat floor in front of one wall with ten classes and no object rests on another. Distances are measured along the viewing ray so a user who needs the depth along the optical axis has to convert them with the stored intrinsics. The COCO file stores masks as run-length encodings and has no polygons.
+
+The dataset was checked for consistency between its files and with the scene geometry.
+
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{References}
+
+\bibitem{kenney} Kenney, ``Furniture Kit (2.0),'' Creative Commons Zero (CC0). \url{https://kenney.nl/assets/furniture-kit} (accessed Nov. 20, 2026).
+
+\end{thebibliography}
+
+\end{document}
